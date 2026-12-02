@@ -33,28 +33,33 @@ server at a time.
 
 | Tier file                                                  | Hardware                                                  | Server            | Chat decode | 16K prompt | Agent decode | Agent cache hit |
 | ---------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ----------- | ---------- | ------------ | --------------- |
-| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `a388da24` | 73.0 tok/s  | 3464 tok/s | 97.9 tok/s   | 71.1 %          |
+| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `51fc0c1b` | 75.0 tok/s  | 3514 tok/s | 120.5 tok/s  | 71.0 %          |
 | `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Strata v0.2.9     | 74.7 tok/s  | 2780 tok/s | 84.4 tok/s   | 69.1 %          |
-| `inkling-2-mini.nvfp4-q8.24GB_VRAM_192GB_RAM`              | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `a388da24` | 149.3 tok/s | 4731 tok/s | 143.8 tok/s  | 69.3 %          |
+| `inkling-2-mini.nvfp4-q8.24GB_VRAM_192GB_RAM`              | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `51fc0c1b` | 143.4 tok/s | 7265 tok/s | 486.3 tok/s  | 70.0 %          |
 
-The Basalt rows ran on driver 621.14, the Strata row on 597.30. The `f19f69e6` row the Qwen row
-replaces gave 69.0 tok/s chat decode, 3400 tok/s 16K prompt and 119.9 tok/s agent decode. Agent
-decode varies by turn and by run (63-156 tok/s within this run, 96-120 tok/s as the median of
-earlier ones), so its drop is not a regression; the others did not fall. The first benchmark after
-start is the one recorded: later ones on the same server read chat decode anywhere in 54-70 tok/s.
-Without `"ple-io": "ram"` the first prompt after start reads at about 2090 tok/s.
+The Basalt rows ran on driver 621.40, the Strata row on 597.30. The `a388da24` rows they replace
+gave 73.0 tok/s chat decode, 3464 tok/s 16K prompt and 97.9 tok/s agent decode for Qwen, and
+149.3, 4731 and 143.8 for Inkling. Agent decode varies by turn and by run (87-187 tok/s within
+this Qwen run, 96-120 tok/s as the median of earlier ones). The first benchmark after start is the
+one recorded: later ones on the same server read Qwen's chat decode anywhere in 54-70 tok/s, and a
+second Inkling run read 6981 tok/s 16K prompt and 350.4 tok/s agent decode. Without
+`"ple-io": "ram"` the first prompt after start reads at about 2090 tok/s.
 
-The Inkling tier runs `kv fp8`. Against `fp16` (`experiment.ps1`, 5 runs, same session) it read
-16K prompts at 4703 instead of 3641 tok/s, decoded agent turns at 158.1 instead of 136.5 tok/s and
-answered a chat question in 0.18 instead of 0.49 s. With `fp16` the engine plans for the full
-context and keeps 276 of the 3,072 experts in RAM, so every 4,096-token prompt chunk copies them
-over the bus again; with `fp8` every expert sits on the card until a conversation's caches need the
-room. Upstream measured no quality figure for `fp8`; it finds needles at 131K and 400K with it. A
-shorter context gains little more: `max-context` 131072 and 65536, the latter without any expert
-in RAM, read 16K prompts at 4814 and 4850 tok/s, so prompts top out near 4,800 tok/s on this card
-(an RTX 5090 reads 12,310). `spec 4` and `vram-reserve-mib`, which Inkling does not read, changed
-nothing. Inkling re-reads 325 tokens per agent session, Qwen 5: the benchmark cuts each reply at
-64 tokens and sends no thinking back, so the server cannot continue the turn it left.
+Inkling's agent decode tripled because Basalt 0.6.1 drafts from prompt lookup: the benchmark's
+agent turns quote the files they were sent, so about 81 % of the drafts are accepted and single
+turns decode at up to 533 tok/s. A reply that writes new text decodes nearer the chat figure.
+
+The Inkling tier runs `kv fp8`. Against `fp16` (`experiment.ps1`, 5 runs, same session, Basalt
+`a388da24`) it read 16K prompts at 4703 instead of 3641 tok/s, decoded agent turns at 158.1
+instead of 136.5 tok/s and answered a chat question in 0.18 instead of 0.49 s. With `fp16` the
+engine plans for the full context and keeps 276 of the 3,072 experts in RAM, so every 4,096-token
+prompt chunk copies them over the bus again; with `fp8` every expert sits on the card until a
+conversation's caches need the room. Upstream measured no quality figure for `fp8`; it finds
+needles at 131K and 400K with it. A shorter context gained little more there: `max-context` 131072
+and 65536, the latter without any expert in RAM, read 16K prompts at 4814 and 4850 tok/s, where
+`51fc0c1b` reads 7265 at the full context (an RTX 5090 reads 12,310). `spec 4` and
+`vram-reserve-mib`, which Inkling does not read, changed nothing. On `a388da24` Inkling re-read
+325 tokens per agent session; on `51fc0c1b` it re-reads 5, as Qwen does.
 
 ## Try other engine settings
 
