@@ -3,6 +3,19 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-02
+
+_After pulling: stop the server and run `.\update_basalt.ps1 -commit 51fc0c1b4b53` in PowerShell 7. It builds the engine of that Basalt commit. The Inkling 2 Mini tier needs its pack, converted as README.md -> *Model pack* says._
+
+### Changed
+- Move Basalt to `51fc0c1b4b53`: Inkling 2 Mini reads 16K prompts about 50 % faster, and Qwen3.8-Flash-Next holds its numbers ([`c2968a5`](https://github.com/countzero/ai_basalt/commit/c2968a5), [`23d2047`](https://github.com/countzero/ai_basalt/commit/23d2047))
+
+### Added
+- Add the 24 GB VRAM / 192 GB RAM tier for Inkling 2 Mini NVFP4-q8, run with `kv fp8` ([`c2968a5`](https://github.com/countzero/ai_basalt/commit/c2968a5), [`79e49b7`](https://github.com/countzero/ai_basalt/commit/79e49b7))
+
+### Fixed
+- Keep Basalt's token counters, `presets\*.totals.json`, out of git ([`baa0e9b`](https://github.com/countzero/ai_basalt/commit/baa0e9b))
+
 ## [2.1.0] - 2026-11-09
 
 _After pulling: stop the server and run `.\update_basalt.ps1 -commit f19f69e68cdb` in PowerShell 7. It builds the engine of that Basalt commit, which reads only version 2 packs and tier files. A pack converted before Basalt `6749fc77` stops the start with a tokenizer error: convert it again as README.md -> *Model pack* says, with `--force`. A later version 1 pack is migrated with `vendor\basalt\tools\migrations\basalt_v1_to_v2.py`._
@@ -39,6 +52,7 @@ _Initial release._
 - Add `start.ps1`, and `benchmark.ps1`, which runs Strata's benchmark suite against the running server ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 - Add the agent rules and the plan-review and release skills ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 
+[2.2.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.2.0
 [2.1.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.1.0
 [2.0.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.0.0
 [1.0.0]: https://github.com/countzero/ai_basalt/releases/tag/v1.0.0
