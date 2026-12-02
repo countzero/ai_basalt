@@ -1,5 +1,8 @@
 # Local scratch directory for agent-generated artifacts and benchmark results.
 .tmp/
 
+# Basalt's lifetime token counters, written next to the tier file the server runs.
+presets/*.totals*.json
+
 # Python's byte code of the benchmark tools.
 __pycache__/
