@@ -19,7 +19,7 @@ pwsh -NoExit -File <repo>\start.ps1
 that port 8084 is free; it never stops another server on it. ai_strata keeps port 8083, and each
 tier file reports the model name of the matching ai_strata tier (`alias`), so a client switches
 servers by its port alone. A tier without one reports `<model>-<quant>` from its file name, such as
-`inkling-2-mini-nvfp4-q8`. A tier file sets `"host": "0.0.0.0"`, so every device
+`inkling-2-mini-nvfp4-mx8`. A tier file sets `"host": "0.0.0.0"`, so every device
 on the network can use the server. A tier file sets no API key: clients need none, and the server
 warns about it once at start. Images from other devices must come as base64 `data:` URLs; an image
 URL or file path from them gets a 400 unless its host is listed in `image-url-host` or its folder
@@ -33,23 +33,31 @@ server at a time.
 
 | Tier file                                                  | Hardware                                                  | Server            | Chat decode | 16K prompt  | Agent decode | Agent cache hit |
 | ---------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ----------- | ----------- | ------------ | --------------- |
-| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `51fc0c1b` | 75.0 tok/s  | 3514 tok/s  | 120.5 tok/s  | 71.0 %          |
+| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 73.6 tok/s  | 3509 tok/s  | 98.0 tok/s   | 71.1 %          |
 | `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Strata v0.2.9     | 74.7 tok/s  | 2780 tok/s  | 84.4 tok/s   | 69.1 %          |
-| `inkling-2-mini.nvfp4-q8.24GB_VRAM_192GB_RAM`              | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `51fc0c1b` | 143.4 tok/s | 7265 tok/s  | 486.3 tok/s  | 70.0 %          |
+| `inkling-2-mini.nvfp4-mx8.24GB_VRAM_192GB_RAM`             | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 132.7 tok/s | 7549 tok/s  | 150.4 tok/s  | 67.7 %          |
 | `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 202.8 tok/s | 11729 tok/s | 539.6 tok/s  | 70.7 %          |
 | `qwen4-35b-a3b.iq4_xs.24GB_VRAM_192GB_RAM`                 | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 144.1 tok/s | 6778 tok/s  | 383.2 tok/s  | 70.7 %          |
 
-The Basalt rows ran on driver 621.40, the Strata row on 597.30. The `a388da24` rows they replace
-gave 73.0 tok/s chat decode, 3464 tok/s 16K prompt and 97.9 tok/s agent decode for Qwen, and
-149.3, 4731 and 143.8 for Inkling. Agent decode varies by turn and by run (87-187 tok/s within
-this Qwen run, 96-120 tok/s as the median of earlier ones). The first benchmark after start is the
-one recorded: later ones on the same server read Qwen's chat decode anywhere in 54-70 tok/s, and a
-second Inkling run read 6981 tok/s 16K prompt and 350.4 tok/s agent decode. Without
-`"ple-io": "ram"` the first prompt after start reads at about 2090 tok/s.
+The Basalt rows ran on driver 621.40, the Strata row on 597.30. On `51fc0c1b` Flash-Next read
+75.0 tok/s chat decode, 3514 tok/s 16K prompt and 120.5 tok/s agent decode, and Inkling (the
+NVFP4-q8 pack) 143.4, 7265 and 486.3. Agent decode varies by turn and by run (79-140 tok/s within
+this Flash-Next run, 96-120 tok/s as the median of earlier ones). The first benchmark after start
+is the one recorded: later ones on the same server read Flash-Next's chat decode anywhere in
+54-70 tok/s. Without `"ple-io": "ram"` the first prompt after start reads at about 2090 tok/s.
 
-Inkling's agent decode tripled because Basalt 0.6.1 drafts from prompt lookup: the benchmark's
-agent turns quote the files they were sent, so about 81 % of the drafts are accepted and single
-turns decode at up to 533 tok/s. A reply that writes new text decodes nearer the chat figure.
+Inkling's agent decode fell from 486.3 to about 150 tok/s with Basalt 0.7.0, on either pack (two
+runs each: 150.4 and 144.0 for NVFP4-MX8, 156.3 and 144.7 for NVFP4-q8), and an agent session
+re-reads 861 tokens instead of 5. 0.7.0 moved Inkling onto the shared scheduler: the second agent
+turn starts in a new slot and reuses none of the first turn's tokens, where Qwen4 and Flash-Next
+reuse them. On `51fc0c1b` prompt-lookup drafts carried the agent turns, which quote the files
+they were sent, to about 81 % acceptance and up to 533 tok/s. Chat decode and prompts held.
+
+The Inkling tier takes the official NVFP4-MX8 pack. Against the NVFP4-q8 pack converted here (two
+runs each, alternating) it read 16K prompts at 7549 and 7577 instead of 7212 and 7190 tok/s and
+decoded within the noise; on wikitext (100 chunks, `inkling2-bf16-base.kld` of
+`jesdga/basalt-kld-bases`, `kv fp8`) both score the same: KLD 0.00431 against 0.00434, same top-1
+97.05 against 97.09 %.
 
 The two Qwen4-35B-A3B rows ran through `experiment.ps1` (baseline arm only, the first benchmark
 after start), one pack at a time. The official NVFP4 pack decodes 41 % faster than the IQ4_XS pack
@@ -79,8 +87,10 @@ The Inkling tier runs `kv fp8`. Against `fp16` (`experiment.ps1`, 5 runs, same s
 instead of 136.5 tok/s and answered a chat question in 0.18 instead of 0.49 s. With `fp16` the
 engine plans for the full context and keeps 276 of the 3,072 experts in RAM, so every 4,096-token
 prompt chunk copies them over the bus again; with `fp8` every expert sits on the card until a
-conversation's caches need the room. Upstream measured no quality figure for `fp8`; it finds
-needles at 131K and 400K with it. A shorter context gained little more there: `max-context` 131072
+conversation's caches need the room. `fp8` costs a little quality: on wikitext (100 chunks,
+NVFP4-MX8, `af6ccdb2`) KLD 0.00431 against 0.00281 with `fp16`, same top-1 97.05 against 97.78 %;
+the `fp16` figure matches upstream's 0.00305 and 97.76 %. Upstream finds needles at 131K and 400K
+with `fp8`. A shorter context gained little more there: `max-context` 131072
 and 65536, the latter without any expert in RAM, read 16K prompts at 4814 and 4850 tok/s, where
 `51fc0c1b` reads 7265 at the full context (an RTX 5090 reads 12,310). `spec 4` and
 `vram-reserve-mib`, which Inkling does not read, changed nothing. On `a388da24` Inkling re-read
@@ -229,10 +239,18 @@ int8 head, and adding both gained nothing measurable (*Tiers*).
 ### Inkling 2 Mini
 
 Thinking Machines released Inkling 2 Mini only in NVFP4 and MXFP8, the precision it was trained
-in; there are no BF16 weights. The converter keeps the NVFP4 experts of layers 0-19 bit for bit,
-rounds the MXFP8 experts of layers 20-23 and the attention projections to Q8_0, and takes the
-drafter, vision encoder, tokenizer and template from the release: no other input. Needs Basalt
-0.5.5 (`ff0b978d`) or later.
+in; there are no BF16 weights. The tier downloads the official pack (19.6 GB), which keeps both
+the NVFP4 experts of layers 0-19 and the MXFP8 experts of layers 20-23 bit for bit, SHA-256
+`28ec70723feaa037942a02f55b9d5e898276f3e62a3b1fa083745f932a041b99`:
+
+```
+hf download jesdga/Inkling-2-Mini-Basalt Inkling-2-Mini-NVFP4-MX8.basalt --local-dir <models>\basalt
+```
+
+The converter here writes the older NVFP4-q8 form instead: it rounds the MXFP8 experts and the
+attention projections to Q8_0 and takes the drafter, vision encoder, tokenizer and template from
+the release. It scores the same and reads prompts about 5 % slower (*Tiers*). Needs Basalt 0.5.5
+(`ff0b978d`) or later:
 
 1. Download the release (20.2 GB, 14 files) at its first commit, which the official pack was built
    from, into a folder named `Inkling-2-Mini`, whose name the pack records:
@@ -253,10 +271,10 @@ drafter, vision encoder, tokenizer and template from the release: no other input
    .\.venv\Scripts\python.exe tools\convert\convert.py --checkpoint <models>\Inkling-2-Mini --name "Inkling 2 Mini" --out <models>\basalt\Inkling-2-Mini-NVFP4-q8.basalt
    ```
 
-The pack is then byte for byte the official one, `jesdga/Inkling-2-Mini-Basalt` (SHA-256
-`f7b4e5f8e17681c4735a7dfc51ffd8e805c44184fad4e1778b13187d79dc3787`), so downloading that gives the
-same file. The release's next commit, `ed40e7da`, only adds `"dtype"` to `config.json`, which the
-converter does not read but records in `meta`: from it the file hash differs.
+The pack is then byte for byte the earlier official NVFP4-q8 file (SHA-256
+`f7b4e5f8e17681c4735a7dfc51ffd8e805c44184fad4e1778b13187d79dc3787`). The release's next commit,
+`ed40e7da`, only adds `"dtype"` to `config.json`, which the converter does not read but records in
+`meta`: from it the file hash differs.
 
 ## Update Basalt
 
