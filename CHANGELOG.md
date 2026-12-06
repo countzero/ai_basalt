@@ -3,6 +3,18 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-06
+
+_After pulling: stop the server and run `.\update_basalt.ps1 -commit af6ccdb28d23` in PowerShell 7. It builds the engine of that Basalt commit. The Inkling 2 Mini tier now names the official NVFP4-MX8 pack, and the Qwen4-35B-A3B tiers need their packs: download or convert them as README.md -> *Model pack* says._
+
+### Changed
+- Move Basalt to `af6ccdb28d23` (0.7.0), which adds Qwen4-35B-A3B; Inkling 2 Mini's agent decode falls from about 486 to 150 tok/s on it, its chat decode and prompts hold ([`82066dd`](https://github.com/countzero/ai_basalt/commit/82066dd), [`923448e`](https://github.com/countzero/ai_basalt/commit/923448e))
+- Run the Inkling 2 Mini tier on the official NVFP4-MX8 pack, which scores the same as the NVFP4-q8 pack and reads 16K prompts about 5 % faster ([`923448e`](https://github.com/countzero/ai_basalt/commit/923448e))
+
+### Added
+- Add the 24 GB VRAM / 192 GB RAM tiers for Qwen4-35B-A3B: the official NVFP4 pack, and IQ4_XS converted from the llama.cpp GGUF ([`feb8540`](https://github.com/countzero/ai_basalt/commit/feb8540))
+- Describe how to measure a pack's quality against BF16 in README.md -> *Measure quality*, with the measured cost of Inkling's `kv fp8` ([`feb8540`](https://github.com/countzero/ai_basalt/commit/feb8540), [`923448e`](https://github.com/countzero/ai_basalt/commit/923448e))
+
 ## [2.2.0] - 2026-12-02
 
 _After pulling: stop the server and run `.\update_basalt.ps1 -commit 51fc0c1b4b53` in PowerShell 7. It builds the engine of that Basalt commit. The Inkling 2 Mini tier needs its pack, converted as README.md -> *Model pack* says._
@@ -52,6 +64,7 @@ _Initial release._
 - Add `start.ps1`, and `benchmark.ps1`, which runs Strata's benchmark suite against the running server ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 - Add the agent rules and the plan-review and release skills ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 
+[2.3.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.3.0
 [2.2.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.2.0
 [2.1.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.1.0
 [2.0.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.0.0
