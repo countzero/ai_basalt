@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "model": "E:\\AI\\LLM\\gguf\\Qwen4-35B-A3B\\basalt\\Qwen4-35B-A3B-IQ4_XS.basalt",
+      "alias": "qwen4-35b-a3b-iq4_xs",
+      "gpu": "0",
+      "vision": "dynamic",
+      "max-context": 262144,
+      "kv": "int8"
+    }
+  ],
+  "engine": {
+    "conversation-cache-mib": 16384,
+    "conversation-cache-slots": 4,
+    "ple-io": "ram"
+  },
+  "server": {
+    "host": "0.0.0.0"
+  }
+}

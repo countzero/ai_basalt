@@ -3,7 +3,7 @@
 My [Basalt](https://github.com/jesdga95/basalt) setup, shared between machines: Basalt pinned as a
 submodule, plus one run config per hardware tier. For Qwen3.8-Flash-Next it mirrors
 [ai_strata](https://github.com/countzero/ai_strata), so both servers can be compared on one
-machine; Inkling 2 Mini runs only here. Basalt runs only on NVIDIA Blackwell cards (sm_120). Model files live
+machine; Inkling 2 Mini and Qwen4-35B-A3B run only here. Basalt runs only on NVIDIA Blackwell cards (sm_120). Model files live
 outside the repository; each tier file names their paths.
 
 ## Usage
@@ -31,11 +31,13 @@ Medians of Strata's `tools\strata_bench.py` (default suite, copied into `tools\s
 running server, 3 runs per row: Basalt through `.\benchmark.ps1`, Strata through ai_strata's, one
 server at a time.
 
-| Tier file                                                  | Hardware                                                  | Server            | Chat decode | 16K prompt | Agent decode | Agent cache hit |
-| ---------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ----------- | ---------- | ------------ | --------------- |
-| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `51fc0c1b` | 75.0 tok/s  | 3514 tok/s | 120.5 tok/s  | 71.0 %          |
-| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Strata v0.2.9     | 74.7 tok/s  | 2780 tok/s | 84.4 tok/s   | 69.1 %          |
-| `inkling-2-mini.nvfp4-q8.24GB_VRAM_192GB_RAM`              | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `51fc0c1b` | 143.4 tok/s | 7265 tok/s | 486.3 tok/s  | 70.0 %          |
+| Tier file                                                  | Hardware                                                  | Server            | Chat decode | 16K prompt  | Agent decode | Agent cache hit |
+| ---------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ----------- | ----------- | ------------ | --------------- |
+| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `51fc0c1b` | 75.0 tok/s  | 3514 tok/s  | 120.5 tok/s  | 71.0 %          |
+| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Strata v0.2.9     | 74.7 tok/s  | 2780 tok/s  | 84.4 tok/s   | 69.1 %          |
+| `inkling-2-mini.nvfp4-q8.24GB_VRAM_192GB_RAM`              | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `51fc0c1b` | 143.4 tok/s | 7265 tok/s  | 486.3 tok/s  | 70.0 %          |
+| `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 202.8 tok/s | 11729 tok/s | 539.6 tok/s  | 70.7 %          |
+| `qwen4-35b-a3b.iq4_xs.24GB_VRAM_192GB_RAM`                 | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 144.1 tok/s | 6778 tok/s  | 383.2 tok/s  | 70.7 %          |
 
 The Basalt rows ran on driver 621.40, the Strata row on 597.30. The `a388da24` rows they replace
 gave 73.0 tok/s chat decode, 3464 tok/s 16K prompt and 97.9 tok/s agent decode for Qwen, and
@@ -48,6 +50,29 @@ second Inkling run read 6981 tok/s 16K prompt and 350.4 tok/s agent decode. With
 Inkling's agent decode tripled because Basalt 0.6.1 drafts from prompt lookup: the benchmark's
 agent turns quote the files they were sent, so about 81 % of the drafts are accepted and single
 turns decode at up to 533 tok/s. A reply that writes new text decodes nearer the chat figure.
+
+The two Qwen4-35B-A3B rows ran through `experiment.ps1` (baseline arm only, the first benchmark
+after start), one pack at a time. The official NVFP4 pack decodes 41 % faster than the IQ4_XS pack
+and reads the 16K prompt 73 % faster: all but 2 of its 10,240 experts sit on the card, and the
+prompt path runs NVFP4 experts as FP4 products. The IQ4_XS GGUF under llama.cpp b13016 (MTP depth 1,
+ctx 131072) read 131.4 tok/s chat decode, 3118 tok/s 16K prompt, 167.4 tok/s agent decode and
+70.7 % agent cache hit with the same suite. Chat decode depends on the question with DFlash 2: one
+of the three reads about twice the other two in every run.
+
+Quality against the BF16 model, Basalt's quality suite (`jesdga/basalt-quality-v2`, assistant
+rows, 417 conversations, 205,459 rows, `--kv int8 --ple-io ram`, max context 34000), same build:
+
+| Pack                | KLD mean          | Same top-1     | PPL ratio |
+| ------------------- | ----------------- | -------------- | --------- |
+| NVFP4 (official)    | 0.0716 ± 0.0036   | 93.70 ± 0.24 % | 1.0460    |
+| IQ4_XS              | 0.0692 ± 0.0037   | 93.74 ± 0.25 % | 1.0458    |
+
+Paired on the same rows, NVFP4 is 0.0024 ± 0.0007 KLD behind and level on top-1
+(-0.04 ± 0.06 points). Upstream's figures for the official pack, from an RTX 5090, are 0.0721 and
+93.71 %. Likely part of the gap is the n-gram table, Q8_0 in the IQ4_XS pack and IQ4_NL in the
+official one (10.7 GiB in RAM against about 20 GiB): upstream measured IQ4_NL at 0.0013 KLD more. An IQ4_XS pack with an int8 output head from the BF16
+checkpoint and Basalt's draft vocabulary decoded within the noise of the plain one (150.3 chat,
+392.6 agent, 6658 tok/s 16K prompt) and scored 0.0001 KLD worse, so the tier leaves both out.
 
 The Inkling tier runs `kv fp8`. Against `fp16` (`experiment.ps1`, 5 runs, same session, Basalt
 `a388da24`) it read 16K prompts at 4703 instead of 3641 tok/s, decoded agent turns at 158.1
@@ -75,6 +100,25 @@ the configs; `-arms baseline,pleram` runs a part. `summary.md` in the run folder
 rounds. `relaxed-drafting 0.5` (`basalt-bench`, sampled fixtures, two runs each) raised draft
 acceptance by up to 4 points but decode speed only within the noise. It changes the sampled
 output, so the tier leaves it off.
+
+## Measure quality
+
+`basalt-bench --quality` scores a pack against a stored BF16 reference: mean KLD, same top-1 and
+PPL ratio over the assistant rows, with error bars from resampling whole conversations. The
+references are in `jesdga/basalt-quality-v2`, one folder per model; it needs the GPU free. In
+`<repo>`:
+
+```
+hf download jesdga/basalt-quality-v2 --repo-type dataset --include "qwen4-35b-a3b/ref_qwen4_35b_assistant.safetensors" --local-dir .tmp\quality
+.\vendor\basalt\bin\basalt-bench.exe --model <pack> --quality .tmp\quality\qwen4-35b-a3b\ref_qwen4_35b_assistant.safetensors --quality-max-context 34000 --kv int8 --ple-io ram --logs .tmp\quality\<name>
+```
+
+`--smoke` scores 21 conversations in about a minute; the full set takes about 10 minutes on the
+24 GB tier. Two packs compare tighter on the same rows: `vendor\basalt\tools\quality_suite\score.py
+<ref> --basalt <A files> --basalt2 <B files>` takes one rows file per conversation, where
+`basalt-bench` writes one `quality_rows.txt` for all of them. Conversation c holds its length minus
+1 minus its first scored position rows, in reference order. The scorer needs `safetensors`, which
+Basalt's venv lacks.
 
 ## New machine
 
@@ -123,6 +167,64 @@ quality is ai_strata's. When the tier was set up the official packs had no UD-IQ
    slower than an official one, which it says of a pack without the official drafter; this one
    copies it. The expert profile is no longer a converter input: the engine ships it as
    `data\profiles\qwen4exp-48x512.prof`.
+
+### Qwen4-35B-A3B
+
+Two tiers: the official pack, which is faster, and one converted from the IQ4_XS GGUF that the
+llama.cpp setup runs, which scores slightly closer to BF16 and compares both engines on the same
+weights (*Tiers*).
+
+The `nvfp4` tier downloads the official pack (34.4 GB: calibrated NVFP4 experts, int8 dense
+projections and head, FP8 hyper-connections, IQ4_NL n-gram table, MTP and DFlash 2 drafters, draft
+vocabulary), SHA-256 `bf3508be2b110236fe6142182821ef774a7dce3fa18f0c5dc94cd7c49d2531fb`:
+
+```
+hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --local-dir <models>\basalt
+```
+
+`hf download` stalled twice here with no connection open and no bytes written. `curl` resumes
+and shows its progress; check the hash before use:
+
+```
+curl.exe -L -C - -o <models>\basalt\Qwen4-35B-A3B-NVFP4.basalt https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/resolve/main/Qwen4-35B-A3B-NVFP4.basalt
+(Get-FileHash <models>\basalt\Qwen4-35B-A3B-NVFP4.basalt -Algorithm SHA256).Hash
+```
+
+The `iq4_xs` tier converts a self-quantized IQ4_XS GGUF (routed experts IQ4_XS, attention, shared
+expert and hyper-connections Q8_0, output Q6_K, n-gram table Q8_0, llama.cpp b13016) and adds
+RadixArk's DFlash 2 block drafter. The experts are copied byte for byte, so the quality is the
+GGUF's. The converter takes no drafter from the GGUF, and so no draft vocabulary either: DFlash 2
+scores the whole head and the MTP drafter is missing. DFlash 2 reads a draft vocabulary only with an
+int8 head, and adding both gained nothing measurable (*Tiers*).
+
+1. Download the drafter (0.8 GB), revision `cb9d9b21`:
+
+   ```
+   hf download RadixArk/Qwen4-35B-A3B-Dflash2 --local-dir <models>\basalt\Qwen4-35B-A3B-Dflash2
+   ```
+
+2. Copy the GGUF without its MTP block (39 GB, delete it after step 3). llama.cpp counts that block
+   as layer 40 (`block_count` 41, `nextn_predict_layers` 1), the converter copies the count, and the
+   engine refuses 41 layers: "the layer count is not whole groups of 4". With llama.cpp's `gguf-py`
+   on `PYTHONPATH`, write a copy whose `block_count` is 40, without `nextn_predict_layers` and the
+   `blk.40.*` tensors, and with `attention.recurrent_layers` and `attention.compress_ratios` cut
+   to 40 entries; every other key and tensor stays as it is (`gguf_new_metadata.py`'s copy loop).
+
+3. Convert (40.9 GiB, under 2 minutes). In `vendor\basalt`:
+
+   ```
+   .\.venv\Scripts\python.exe tools\convert\convert.py --gguf <models>\basalt\Qwen4-35B-A3B.IQ4_XS.no-mtp.gguf --mmproj <models>\mmproj.Qwen4-35B-A3B.BF16.gguf --compat-bf16 --name "Qwen4-35B-A3B IQ4_XS" --out <models>\basalt\Qwen4-35B-A3B-IQ4_XS.basalt
+   ```
+
+4. Add the drafter (41.4 GiB after). `dflash2_attach.py` reopens its open temporary file by name,
+   which Windows refuses (`PermissionError` on `.dflash2-*.bin`; the pack is rolled back). Until
+   upstream fixes it, run the converter through a wrapper that sets
+   `tempfile.NamedTemporaryFile(delete_on_close=False)` and then runs `convert.py` with `runpy`,
+   with these arguments:
+
+   ```
+   tools\convert\convert.py --drafter <models>\basalt\Qwen4-35B-A3B-Dflash2 --into <models>\basalt\Qwen4-35B-A3B-IQ4_XS.basalt --undo-dir <repo>\.tmp\convert\qwen4-dflash2-undo
+   ```
 
 ### Inkling 2 Mini
 
