@@ -33,18 +33,37 @@ server at a time.
 
 | Tier file                                                  | Hardware                                                  | Server            | Chat decode | 16K prompt  | Agent decode | Agent cache hit |
 | ---------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ----------- | ----------- | ------------ | --------------- |
-| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 73.6 tok/s  | 3509 tok/s  | 98.0 tok/s   | 71.1 %          |
+| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 76.1 tok/s  | 3414 tok/s  | 114.8 tok/s  | 71.0 %          |
 | `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Strata v0.2.9     | 74.7 tok/s  | 2780 tok/s  | 84.4 tok/s   | 69.1 %          |
 | `inkling-2-mini.nvfp4-mx8.24GB_VRAM_192GB_RAM`             | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 132.7 tok/s | 7549 tok/s  | 150.4 tok/s  | 67.7 %          |
 | `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 202.8 tok/s | 11729 tok/s | 539.6 tok/s  | 70.7 %          |
 | `qwen4-35b-a3b.iq4_xs.24GB_VRAM_192GB_RAM`                 | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 144.1 tok/s | 6778 tok/s  | 383.2 tok/s  | 70.7 %          |
 
-The Basalt rows ran on driver 621.40, the Strata row on 597.30. On `51fc0c1b` Flash-Next read
-75.0 tok/s chat decode, 3514 tok/s 16K prompt and 120.5 tok/s agent decode, and Inkling (the
-NVFP4-q8 pack) 143.4, 7265 and 486.3. Agent decode varies by turn and by run (79-140 tok/s within
-this Flash-Next run, 96-120 tok/s as the median of earlier ones). The first benchmark after start
-is the one recorded: later ones on the same server read Flash-Next's chat decode anywhere in
-54-70 tok/s. Without `"ple-io": "ram"` the first prompt after start reads at about 2090 tok/s.
+The Basalt rows ran on driver 621.40, the Strata row on 597.30. The Flash-Next Basalt row is the
+official UD-IQ4_XS pack; the Strata row reads Unsloth's August GGUF, which the pack converted here
+before read as well. On `51fc0c1b` that converted pack read 75.0 tok/s chat decode, 3514 tok/s
+16K prompt and 120.5 tok/s agent decode, and Inkling (the NVFP4-q8 pack) 143.4, 7265 and 486.3.
+Agent decode varies by turn and by run (96-120 tok/s as the median of earlier Flash-Next runs). The
+first benchmark after start is the one recorded: later ones on the same server read Flash-Next's
+chat decode anywhere in 54-70 tok/s. Without `"ple-io": "ram"` the first prompt after start reads
+at about 2090 tok/s.
+
+Flash-Next packs on this tier, Basalt `af6ccdb2`, one speed run each (two for the last three
+rows); quality on wikitext (100 chunks, `flashnext-bf16-base.kld` of `jesdga/basalt-kld-bases`,
+`kv int8`, `ple-io ram`; the BF16 base reads PPL 3.2733):
+
+| Pack                                  | File     | Chat decode | 16K prompt  | Agent decode | KLD mean | Same top-1 | PPL   |
+| ------------------------------------- | -------- | ----------- | ----------- | ------------ | -------- | ---------- | ----- |
+| UD-IQ4_XS, official (the tier)        | 97.6 GB  | 76.1        | 3414        | 114.8        | 0.0812   | 90.56 %    | 3.229 |
+| UD-IQ4_XS, converted from August GGUF | 97.7 GB  | 76.1 / 75.0 | 3503 / 3514 | 103.7 / 95.8 | 0.1012   | 89.75 %    | 3.452 |
+| NVFP4-DQ8                             | 132.4 GB | 58.3 / 59.2 | 4461 / 4482 | 87.3 / 84.2  | 0.0567   | 92.09 %    | 3.300 |
+| UD-Q4_K_XL                            | 115.3 GB | 45.5 / 45.0 | 3115 / 3105 | 71.4 / 64.1  | 0.0492   | 92.75 %    | 3.320 |
+
+Unsloth replaced its UD-IQ4_XS GGUF on 2026-11-04 ("Better UD 3.1 quants", four files instead of
+three); the official pack is built from that upload, the converted one from the August upload,
+with the same imatrix and converter settings otherwise. The official figures match upstream's
+(0.0818, 90.52 %), as do NVFP4-DQ8's (0.0561) and UD-Q4_K_XL's (0.0496). NVFP4-DQ8 is the most
+accurate pack that decodes near the tier: 30 % less KLD for 23 % slower chat decode.
 
 Inkling's agent decode fell from 486.3 to about 150 tok/s with Basalt 0.7.0, on either pack (two
 runs each: 150.4 and 144.0 for NVFP4-MX8, 156.3 and 144.7 for NVFP4-q8), and an agent session
@@ -70,10 +89,10 @@ of the three reads about twice the other two in every run.
 Quality against the BF16 model, Basalt's quality suite (`jesdga/basalt-quality-v2`, assistant
 rows, 417 conversations, 205,459 rows, `--kv int8 --ple-io ram`, max context 34000), same build:
 
-| Pack                | KLD mean          | Same top-1     | PPL ratio |
-| ------------------- | ----------------- | -------------- | --------- |
-| NVFP4 (official)    | 0.0716 ± 0.0036   | 93.70 ± 0.24 % | 1.0460    |
-| IQ4_XS              | 0.0692 ± 0.0037   | 93.74 ± 0.25 % | 1.0458    |
+| Pack             | KLD mean        | Same top-1     | PPL ratio |
+| ---------------- | --------------- | -------------- | --------- |
+| NVFP4 (official) | 0.0716 ± 0.0036 | 93.70 ± 0.24 % | 1.0460    |
+| IQ4_XS           | 0.0692 ± 0.0037 | 93.74 ± 0.25 % | 1.0458    |
 
 Paired on the same rows, NVFP4 is 0.0024 ± 0.0007 KLD behind and level on top-1
 (-0.04 ± 0.06 points). Upstream's figures for the official pack, from an RTX 5090, are 0.0721 and
@@ -153,10 +172,17 @@ downloaded.
 
 ### Qwen3.8-Flash-Next
 
-The tier converts Unsloth's GGUF, which ai_strata already uses, with the drafter, draft vocabulary
-and expert profile from the official repository. The experts are copied byte for byte, so the
-quality is ai_strata's. When the tier was set up the official packs had no UD-IQ4_XS; Basalt
-`46f1e3ff` added one (`jesdga/Qwen3.8-Flash-Next-Basalt`), not yet compared with this pack.
+The tier downloads the official UD-IQ4_XS pack (97.6 GB), built from Unsloth's UD 3.1 GGUF of
+2026-11-04, SHA-256 `e277c4326319f578b4095aecef2eb3c18efa58e01d7249af63570835ba8a9850`:
+
+```
+hf download jesdga/Qwen3.8-Flash-Next-Basalt Qwen3.8-FN-UD-IQ4_XS.basalt --local-dir <models>\basalt
+```
+
+The tier used to convert Unsloth's August GGUF, which ai_strata still reads, so its quality was
+ai_strata's: KLD 0.1012 against the official pack's 0.0812 (*Tiers*). The steps below convert a
+GGUF of this model, with the drafter and draft vocabulary of the official repository; they were
+run on the August upload, whose first file is `-00001-of-00003`.
 
 1. Download the converter inputs (about 6 GiB) next to the GGUF:
 
