@@ -3,6 +3,17 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-07
+
+_After pulling: move each pack to `D:\AI\LLM\basalt\<model>\`, where the tier files now name it, and download the official Qwen3.8-Flash-Next UD-IQ4_XS pack as README.md -> *Model pack* says._
+
+### Changed
+- Run the Qwen3.8-Flash-Next tier on the official UD-IQ4_XS pack, built from Unsloth's UD 3.1 GGUF: KLD 0.0812 instead of 0.1012 at the same speed ([`d14d7c1`](https://github.com/countzero/ai_basalt/commit/d14d7c1))
+- Keep every pack under `D:\AI\LLM\basalt\<model>\` ([`8ca2887`](https://github.com/countzero/ai_basalt/commit/8ca2887))
+
+### Fixed
+- Leave Basalt's token counters out of `start.ps1`'s tier list, which now prints one tier per line ([`27efabb`](https://github.com/countzero/ai_basalt/commit/27efabb))
+
 ## [2.3.0] - 2026-12-06
 
 _After pulling: stop the server and run `.\update_basalt.ps1 -commit af6ccdb28d23` in PowerShell 7. It builds the engine of that Basalt commit. The Inkling 2 Mini tier now names the official NVFP4-MX8 pack, and the Qwen4-35B-A3B tiers need their packs: download or convert them as README.md -> *Model pack* says._
@@ -64,6 +75,7 @@ _Initial release._
 - Add `start.ps1`, and `benchmark.ps1`, which runs Strata's benchmark suite against the running server ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 - Add the agent rules and the plan-review and release skills ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 
+[2.4.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.4.0
 [2.3.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.3.0
 [2.2.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.2.0
 [2.1.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.1.0
