@@ -2,7 +2,7 @@
   "version": 2,
   "models": [
     {
-      "model": "E:\\AI\\LLM\\gguf\\Qwen4-35B-A3B\\basalt\\Qwen4-35B-A3B-NVFP4.basalt",
+      "model": "D:\\AI\\LLM\\basalt\\Qwen4-35B-A3B\\Qwen4-35B-A3B-NVFP4.basalt",
       "alias": "qwen4-35b-a3b-nvfp4",
       "gpu": "0",
       "vision": "dynamic",

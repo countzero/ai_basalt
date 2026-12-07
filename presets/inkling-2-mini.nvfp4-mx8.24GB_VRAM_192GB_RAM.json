@@ -2,7 +2,7 @@
   "version": 2,
   "models": [
     {
-      "model": "E:\\AI\\LLM\\gguf\\Inkling-2-Mini\\basalt\\Inkling-2-Mini-NVFP4-MX8.basalt",
+      "model": "D:\\AI\\LLM\\basalt\\Inkling-2-Mini\\Inkling-2-Mini-NVFP4-MX8.basalt",
       "alias": "inkling-2-mini-nvfp4-mx8",
       "gpu": "0",
       "vision": "dynamic",

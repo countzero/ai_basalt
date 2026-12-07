@@ -2,7 +2,7 @@
   "version": 2,
   "models": [
     {
-      "model": "E:\\AI\\LLM\\gguf\\Qwen3.8-Flash-Next-GGUF\\basalt\\Qwen3.8-FN-UD-IQ4_XS.basalt",
+      "model": "D:\\AI\\LLM\\basalt\\Qwen3.8-Flash-Next\\Qwen3.8-FN-UD-IQ4_XS.basalt",
       "alias": "qwen3.8-flash-next-unsloth-ud-iq4_xs",
       "gpu": "0",
       "vision": "dynamic",
