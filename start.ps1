@@ -55,11 +55,15 @@ if (-not (Test-Path -Path $basalt)) {
 }
 
 if (!$tier) {
-    $tiers = @(Get-ChildItem -Path $presetsPath -Filter "*.json" -File)
+    $tiers = @(Get-ChildItem -Path $presetsPath -Filter "*.json" -File | Where-Object { $_.Name -notmatch '\.totals(\..+)?\.json$' })
 
     if ($tiers.Count -ne 1) {
-        $list = ($tiers | ForEach-Object { "  $($_.BaseName)" }) -join "`n"
-        throw "Name the tier file with -tier:`n${list}"
+        Write-Host ""
+        Write-Host "Tier files in presets\:"
+        Write-Host ""
+        $tiers | ForEach-Object { Write-Host "  $($_.BaseName)" -ForegroundColor "Cyan" }
+        Write-Host ""
+        throw "Name the tier file with -tier."
     }
 
     $configPath = $tiers[0].FullName
