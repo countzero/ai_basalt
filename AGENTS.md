@@ -34,7 +34,7 @@ one stays on ai_strata.
 - Updates follow `README.md` -> *Update Basalt*, which runs `update_basalt.ps1`. Move only to a
   commit whose `ci` run passed: upstream commits many times a day.
 - Never run `basalt-bench --community`: it appends to `vendor/basalt/docs/community/benchmarks.json`.
-  `basalt-bench` and `basalt-probe` load the model themselves and need the GPU free.
+  `basalt-bench` loads the model itself and needs the GPU free.
 - The running server is the user's, and other clients depend on it: never stop or restart it,
   nor ai_strata's server on port 8083, without asking.
 

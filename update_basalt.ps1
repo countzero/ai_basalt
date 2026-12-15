@@ -5,9 +5,12 @@
 Update the Basalt submodule to a commit and build its engine.
 
 .DESCRIPTION
-Checks out the requested Basalt commit in vendor/basalt, installs Basalt's
-Python packages into vendor/basalt/.venv and builds bin\basalt.exe and its
-tools with Visual Studio 2022, CUDA 13 and Ninja.
+Checks out the requested Basalt commit in vendor/basalt and builds
+bin\basalt.exe and its tools with Visual Studio 2022, CUDA 13 and Ninja. The
+build also makes the server's Python environment, vendor/basalt/.venv, with
+uv from pyproject.toml and uv.lock; uv is the one on the PATH or a pinned
+release the build downloads. Commits before 6b1012ef have a requirements.txt
+instead, which this script installs with pip.
 
 Basalt publishes no tags, releases or ready-made engines, so a version is a
 commit of upstream's main and the engine is built here.
@@ -68,7 +71,9 @@ $buildPath = Join-Path $basaltPath "build"
 $previousPath = Join-Path $buildPath "bin.previous"
 $buildScript = Join-Path $buildPath "update_basalt.cmd"
 $venvPython = Join-Path $basaltPath ".venv\Scripts\python.exe"
-$binaries = @("basalt.exe", "basalt-bench.exe", "basalt-probe.exe", "basalt-vision.exe")
+# Only the programs every commit builds: newer commits dropped basalt-probe.exe
+# and added basalt-device.exe.
+$binaries = @("basalt.exe", "basalt-bench.exe", "basalt-vision.exe")
 
 function Invoke-BasaltGit {
     $output = git -C $basaltPath @args
@@ -143,16 +148,10 @@ if (-not $nvccVersion.Success -or [int]$nvccVersion.Groups[1].Value -lt 13) {
     throw "CUDA_PATH points to CUDA $($nvccVersion.Groups[1].Value).$($nvccVersion.Groups[2].Value). Basalt needs CUDA 13 or newer."
 }
 
-# The engine links the CUDA runtime and cuBLAS as DLLs and its build copies
-# neither, so Windows has to find them on the PATH.
-if (-not (Get-Command -Name "cudart64_13.dll" -CommandType "Application" -ErrorAction "SilentlyContinue")) {
-    throw "cudart64_13.dll is not on the PATH. Add '$(Join-Path $env:CUDA_PATH 'bin\x64')' to the PATH."
-}
-
-$systemPython = Get-Command -Name "python" -CommandType "Application" -ErrorAction "SilentlyContinue" | Select-Object -First 1
-
-if (-not (Test-Path -Path $venvPython) -and -not $systemPython) {
-    throw "No python on the PATH to create vendor/basalt/.venv with. Basalt needs Python 3.10 or newer."
+# The engine loads cuBLAS from the PATH (older commits the CUDA runtime too,
+# which lies beside it) and its build copies neither.
+if (-not (Get-Command -Name "cublas64_13.dll" -CommandType "Application" -ErrorAction "SilentlyContinue")) {
+    throw "cublas64_13.dll is not on the PATH. Add '$(Join-Path $env:CUDA_PATH 'bin\x64')' to the PATH."
 }
 
 Write-Host "[Git] Fetching Basalt's main..." -ForegroundColor "Yellow"
@@ -164,15 +163,21 @@ $repository = [regex]::Match(
     'github\.com[:/](.+?)(\.git)?$'
 ).Groups[1].Value
 
+# Only the ci workflow's runs: a commit that stays main's newest for a while
+# collects hundreds of scheduled runs of other workflows, which push its ci run
+# off any page of all runs.
+$ciRuns = "https://api.github.com/repos/${repository}/actions/workflows/ci.yml/runs"
+
 function Test-CiPassed {
     Param ([String] $sha)
-    $runs = Invoke-RestMethod -Uri "https://api.github.com/repos/${repository}/actions/runs?head_sha=${sha}&status=success&per_page=20"
-    [bool]($runs.workflow_runs | Where-Object { $_.name -eq "ci" })
+    $runs = Invoke-RestMethod -Uri "${ciRuns}?head_sha=${sha}&status=success&per_page=1"
+    $runs.total_count -gt 0
 }
 
 if (!$commit) {
-    $runs = Invoke-RestMethod -Uri "https://api.github.com/repos/${repository}/actions/runs?branch=main&status=success&per_page=50"
-    $commit = $runs.workflow_runs | Where-Object { $_.name -eq "ci" } | Select-Object -First 1 -ExpandProperty "head_sha"
+    # A pull request from a fork's branch named main counts as branch main too.
+    $runs = Invoke-RestMethod -Uri "${ciRuns}?branch=main&status=success&per_page=50"
+    $commit = $runs.workflow_runs | Where-Object { $_.event -ne "pull_request" } | Select-Object -First 1 -ExpandProperty "head_sha"
 
     if (!$commit) {
         throw "None of the newest runs on main passed the ci workflow. Name a commit with -commit."
@@ -207,6 +212,19 @@ if (-not (Test-CiPassed -sha $newCommit)) {
     Write-Host "No passed ci run exists for ${newShort}: the build is untested upstream." -ForegroundColor "DarkYellow"
 }
 
+# Commits before 6b1012ef list the server's packages in requirements.txt and
+# leave the environment to the caller; later ones make it in the build.
+git -C $basaltPath cat-file -e "${newCommit}:requirements.txt" 2>$null
+$pipRequirements = $LASTEXITCODE -eq 0
+
+if ($pipRequirements) {
+    $systemPython = Get-Command -Name "python" -CommandType "Application" -ErrorAction "SilentlyContinue" | Select-Object -First 1
+
+    if (-not (Test-Path -Path $venvPython) -and -not $systemPython) {
+        throw "No python on the PATH to create vendor/basalt/.venv with. Basalt ${newShort} needs Python 3.10 or newer."
+    }
+}
+
 $hadBinaries = Test-Path -Path (Join-Path $binPath "basalt.exe")
 
 try {
@@ -214,15 +232,17 @@ try {
 
     Invoke-BasaltGit checkout --quiet --detach $newCommit
 
-    if (-not (Test-Path -Path $venvPython)) {
-        Write-Host "[Python] Creating vendor\basalt\.venv..." -ForegroundColor "Yellow"
-        Invoke-Checked "python -m venv" { & $systemPython.Source -m venv (Join-Path $basaltPath ".venv") }
-    }
+    if ($pipRequirements) {
+        if (-not (Test-Path -Path $venvPython)) {
+            Write-Host "[Python] Creating vendor\basalt\.venv..." -ForegroundColor "Yellow"
+            Invoke-Checked "python -m venv" { & $systemPython.Source -m venv (Join-Path $basaltPath ".venv") }
+        }
 
-    Write-Host "[Python] Installing requirements.txt..." -ForegroundColor "Yellow"
+        Write-Host "[Python] Installing requirements.txt..." -ForegroundColor "Yellow"
 
-    Invoke-Checked "pip install" {
-        & $venvPython -m pip install --disable-pip-version-check --quiet --requirement (Join-Path $basaltPath "requirements.txt")
+        Invoke-Checked "pip install" {
+            & $venvPython -m pip install --disable-pip-version-check --quiet --requirement (Join-Path $basaltPath "requirements.txt")
+        }
     }
 
     New-Item -Path $buildPath -ItemType "directory" -Force | Out-Null

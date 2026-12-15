@@ -32,8 +32,7 @@ The tier file in presets/ without .json. Defaults to the only one.
 The arms to run, in the order above.
 
 .PARAMETER custom
-The engine settings of the arm custom, for example basalt-probe's suggestions
-or the winners of a round.
+The engine settings of the arm custom, for example the winners of a round.
 
 .PARAMETER runs
 Passed on to benchmark.ps1 as --runs.

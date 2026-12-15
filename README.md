@@ -152,7 +152,9 @@ Basalt's venv lacks.
 ## New machine
 
 Needs Visual Studio 2022 with *Desktop development with C++*, the CUDA Toolkit 13 or newer with
-its `bin\x64` on the PATH, Python 3.10 or newer, and PowerShell 7.
+its `bin\x64` on the PATH, and PowerShell 7. Python is optional: the build makes
+`vendor\basalt\.venv` with uv (the one on the PATH, else one it downloads), which installs a
+Python 3.12 or newer when the machine has none.
 
 1. `git clone --recurse-submodules <url of this repository> <repo>`
 2. `.\update_basalt.ps1 -commit (git -C vendor\basalt rev-parse HEAD)`: it creates
@@ -307,7 +309,7 @@ The pack is then byte for byte the earlier official NVFP4-q8 file (SHA-256
 1. Stop the server.
 2. `.\update_basalt.ps1`, or `.\update_basalt.ps1 -commit <sha|main>`. Without `-commit` it takes
    the newest commit of upstream's `main` whose `ci` run passed. It checks out the commit in
-   `vendor\basalt`, installs Basalt's Python packages and builds the engine (the old `bin\` goes to
+   `vendor\basalt` and builds the engine and, with uv, its Python packages (the old `bin\` goes to
    `build\bin.previous\`). The build shows one progress line with the time left, predicted from
    the previous build's step times, and only errors; the full compiler output, warnings included,
    goes to `.tmp\build\basalt-<commit>.log`. Read the changes it links: upstream renames and
