@@ -33,11 +33,18 @@ server at a time.
 
 | Tier file                                                  | Hardware                                                  | Server            | Chat decode | 16K prompt  | Agent decode | Agent cache hit |
 | ---------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ----------- | ----------- | ------------ | --------------- |
-| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 76.1 tok/s  | 3414 tok/s  | 114.8 tok/s  | 71.0 %          |
+| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `d5c37c57` | 69.4 tok/s  | 3635 tok/s  | 87.4 tok/s   | 71.2 %          |
 | `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Strata v0.2.9     | 74.7 tok/s  | 2780 tok/s  | 84.4 tok/s   | 69.1 %          |
-| `inkling-2-mini.nvfp4-mx8.24GB_VRAM_192GB_RAM`             | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 132.7 tok/s | 7549 tok/s  | 150.4 tok/s  | 67.7 %          |
-| `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 202.8 tok/s | 11729 tok/s | 539.6 tok/s  | 70.7 %          |
-| `qwen4-35b-a3b.iq4_xs.24GB_VRAM_192GB_RAM`                 | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `af6ccdb2` | 144.1 tok/s | 6778 tok/s  | 383.2 tok/s  | 70.7 %          |
+| `inkling-2-mini.nvfp4-mx8.24GB_VRAM_192GB_RAM`             | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `d5c37c57` | 153.5 tok/s | 6786 tok/s  | 160.4 tok/s  | 69.2 %          |
+| `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `d5c37c57` | 241.0 tok/s | 11398 tok/s | 571.9 tok/s  | 70.7 %          |
+| `qwen4-35b-a3b.iq4_xs.24GB_VRAM_192GB_RAM`                 | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `d5c37c57` | 177.3 tok/s | 7317 tok/s  | 422.7 tok/s  | 70.7 %          |
+
+On `af6ccdb2` the Basalt rows read 76.1, 3414, 114.8 and 71.0 % (Flash-Next), 132.7, 7549, 150.4
+and 67.7 % (Inkling), 202.8, 11729, 539.6 and 70.7 % (Qwen4 NVFP4), and 144.1, 6778, 383.2 and
+70.7 % (Qwen4 IQ4_XS). Flash-Next is slower on `d5c37c57`: a second start read 71.0 chat decode
+and 92.8 agent decode, against 76.6 and 115.5 on `31116312` on the same driver. Its drafts are
+accepted as often as before (76-78 % in chat), so the engine's steps take longer; the upstream
+commit that slowed them is not found yet.
 
 The Basalt rows ran on driver 621.40, the Strata row on 597.30. The Flash-Next Basalt row is the
 official UD-IQ4_XS pack; the Strata row reads Unsloth's August GGUF, which the pack converted here
