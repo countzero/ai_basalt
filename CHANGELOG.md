@@ -3,6 +3,16 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-12-15
+
+_After pulling: stop the server and run `.\update_basalt.ps1 -commit d5c37c57e965` in PowerShell 7. It builds the engine of that Basalt commit and makes its Python environment with uv, which it downloads when none is on the PATH._
+
+### Changed
+- Move Basalt to `d5c37c57e965`: Qwen4-35B-A3B decodes 19-23 % faster in chat and Inkling 2 Mini 16 %, while Flash-Next's chat decode falls from 76.1 to 69.4 tok/s and its agent decode from 114.8 to 87.4 tok/s ([`555a467`](https://github.com/countzero/ai_basalt/commit/555a467), [`f1f87f8`](https://github.com/countzero/ai_basalt/commit/f1f87f8))
+
+### Fixed
+- Let `update_basalt.ps1` build newer Basalt commits, whose build makes the Python environment with uv instead of `requirements.txt`, and find their passed `ci` runs ([`07d1ae7`](https://github.com/countzero/ai_basalt/commit/07d1ae7))
+
 ## [2.4.0] - 2026-12-07
 
 _After pulling: move each pack to `D:\AI\LLM\basalt\<model>\`, where the tier files now name it, and download the official Qwen3.8-Flash-Next UD-IQ4_XS pack as README.md -> *Model pack* says._
@@ -75,6 +85,7 @@ _Initial release._
 - Add `start.ps1`, and `benchmark.ps1`, which runs Strata's benchmark suite against the running server ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 - Add the agent rules and the plan-review and release skills ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 
+[2.5.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.5.0
 [2.4.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.4.0
 [2.3.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.3.0
 [2.2.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.2.0
