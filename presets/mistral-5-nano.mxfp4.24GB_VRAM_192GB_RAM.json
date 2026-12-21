@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "model": "D:\\AI\\LLM\\basalt\\Mistral-5-Nano\\Mistral-5-Nano-Preview-MXFP4.basalt",
+      "alias": "mistral-5-nano-mxfp4",
+      "gpu": "0",
+      "vision": "dynamic",
+      "max-context": 262144,
+      "kv": "fp8"
+    }
+  ],
+  "engine": {
+    "conversation-cache-mib": 16384,
+    "conversation-cache-slots": 4
+  },
+  "server": {
+    "host": "0.0.0.0"
+  }
+}

@@ -3,7 +3,7 @@
 My [Basalt](https://github.com/jesdga95/basalt) setup, shared between machines: Basalt pinned as a
 submodule, plus one run config per hardware tier. For Qwen3.8-Flash-Next it mirrors
 [ai_strata](https://github.com/countzero/ai_strata), so both servers can be compared on one
-machine; Inkling 2 Mini and Qwen4-35B-A3B run only here. Basalt runs only on NVIDIA Blackwell cards (sm_120). Model files live
+machine; Inkling 2 Mini, Qwen4-35B-A3B, Mistral 5 Nano and Muse Glimmer 1.5 run only here. Basalt runs only on NVIDIA Blackwell cards (sm_120). Model files live
 outside the repository; each tier file names their paths.
 
 ## Usage
@@ -33,18 +33,36 @@ server at a time.
 
 | Tier file                                                  | Hardware                                                  | Server            | Chat decode | 16K prompt  | Agent decode | Agent cache hit |
 | ---------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ----------- | ----------- | ------------ | --------------- |
-| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `d5c37c57` | 69.4 tok/s  | 3635 tok/s  | 87.4 tok/s   | 71.2 %          |
+| `mistral-5-nano.mxfp4.24GB_VRAM_192GB_RAM`                 | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8cbd17c7` | 143.9 tok/s | 5764 tok/s  | 169.5 tok/s  | 69.2 %          |
+| `muse-glimmer-1.5.nvfp4.24GB_VRAM_192GB_RAM`               | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8cbd17c7` | 139.5 tok/s | 4515 tok/s  | 114.5 tok/s  | 72.1 %          |
+| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8cbd17c7` | 77.2 tok/s  | 3660 tok/s  | 138.6 tok/s  | 71.2 %          |
 | `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Strata v0.2.9     | 74.7 tok/s  | 2780 tok/s  | 84.4 tok/s   | 69.1 %          |
-| `inkling-2-mini.nvfp4-mx8.24GB_VRAM_192GB_RAM`             | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `d5c37c57` | 153.5 tok/s | 6786 tok/s  | 160.4 tok/s  | 69.2 %          |
-| `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `d5c37c57` | 241.0 tok/s | 11398 tok/s | 571.9 tok/s  | 70.7 %          |
-| `qwen4-35b-a3b.iq4_xs.24GB_VRAM_192GB_RAM`                 | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `d5c37c57` | 177.3 tok/s | 7317 tok/s  | 422.7 tok/s  | 70.7 %          |
+| `inkling-2-mini.nvfp4-mx8.24GB_VRAM_192GB_RAM`             | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8cbd17c7` | 152.7 tok/s | 6720 tok/s  | 163.7 tok/s  | 69.2 %          |
+| `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8cbd17c7` | 251.4 tok/s | 12591 tok/s | 469.2 tok/s  | 70.7 %          |
 
-On `af6ccdb2` the Basalt rows read 76.1, 3414, 114.8 and 71.0 % (Flash-Next), 132.7, 7549, 150.4
-and 67.7 % (Inkling), 202.8, 11729, 539.6 and 70.7 % (Qwen4 NVFP4), and 144.1, 6778, 383.2 and
-70.7 % (Qwen4 IQ4_XS). Flash-Next is slower on `d5c37c57`: a second start read 71.0 chat decode
-and 92.8 agent decode, against 76.6 and 115.5 on `31116312` on the same driver. Its drafts are
-accepted as often as before (76-78 % in chat), so the engine's steps take longer; the upstream
-commit that slowed them is not found yet.
+All Basalt rows ran on 2026-12-21, one fresh start per tier, on mains with Windows' Balanced plan
+in "Best performance" mode. On `d5c37c57` they read 69.4, 3635, 87.4 and 71.2 % (Flash-Next),
+153.5, 6786, 160.4 and 69.2 % (Inkling) and 241.0, 11398, 571.9 and 70.7 % (Qwen4 NVFP4); Qwen4's
+agent turns range from 231 to 670 tok/s within one run, so its agent median moves more than the
+other columns. On `af6ccdb2` they read 76.1, 3414, 114.8 and 71.0 % (Flash-Next), 132.7, 7549,
+150.4 and 67.7 % (Inkling), 202.8, 11729, 539.6 and 70.7 % (Qwen4 NVFP4), and 144.1, 6778, 383.2
+and 70.7 % (Qwen4 IQ4_XS). Flash-Next was slower on `d5c37c57` (a second start read 71.0 chat and
+92.8 agent decode, against 76.6 and 115.5 on `31116312`); on `8cbd17c7` it is faster than both.
+
+Mistral 5 Nano, Muse Glimmer 1.5 and Inkling 2 Mini write a short thinking block even when the
+suite asks for none (Nano maps `none` to `low`). The server lets it use half of the suite's 100-
+and 64-token caps (`answer-room auto`), so their chat and agent decode count thinking tokens, and
+their agent sessions re-read 319, 312 and 309 tokens instead of Qwen's 5: the suite sends earlier
+replies back without their thinking, so each turn re-reads the previous reply. Nano keeps 47.7 GiB
+of experts in RAM and 183 of 512 per layer on the card; Glimmer, a dense model, sits on the card
+whole (16.3 GiB). Upstream reads 11,620 tok/s at 16K for Nano and 10,268 for Glimmer on an RTX
+5090 at 400 W; an RTX 5090 Laptop 24 GB read Glimmer at about 5,100 tok/s (upstream #3307). Nano's
+short prompt reads are slower with experts in RAM (upstream #3316 and #3476; open PR #3453).
+
+The Nano tier runs `kv fp8`, upstream's default. Against `int8` (`experiment.ps1`, 5 runs,
+`8cbd17c7`) `int8` decoded chat at 131.8 against 143.3 and 139.5 tok/s (`fp8` first and last),
+read 4K prompts at 3179 against 3639 and 3605 and 16K prompts at 5667 against 5752 and 5767, and
+decoded agent turns at 180.7 against 168.4 and 171.2, within that metric's spread.
 
 The Basalt rows ran on driver 621.40, the Strata row on 597.30. The Flash-Next Basalt row is the
 official UD-IQ4_XS pack; the Strata row reads Unsloth's August GGUF, which the pack converted here
@@ -74,10 +92,13 @@ accurate pack that decodes near the tier: 30 % less KLD for 23 % slower chat dec
 
 Inkling's agent decode fell from 486.3 to about 150 tok/s with Basalt 0.7.0, on either pack (two
 runs each: 150.4 and 144.0 for NVFP4-MX8, 156.3 and 144.7 for NVFP4-q8), and an agent session
-re-reads 861 tokens instead of 5. 0.7.0 moved Inkling onto the shared scheduler: the second agent
-turn starts in a new slot and reuses none of the first turn's tokens, where Qwen4 and Flash-Next
-reuse them. On `51fc0c1b` prompt-lookup drafts carried the agent turns, which quote the files
-they were sent, to about 81 % acceptance and up to 533 tok/s. Chat decode and prompts held.
+re-reads 861 tokens instead of 5 (309 on `8cbd17c7`). Since upstream `0162223f6` (#980, first in
+0.7.0) Inkling writes a short thinking block at `reasoning_effort: "none"`; the server caps it at
+half the 64-token turn and then wraps up, so each agent turn runs as three engine requests (32
+thinking tokens, 1, then 29 answer tokens). `51fc0c1b` banned the thinking block instead, which
+let prompt-lookup drafts carry the agent turns, which quote the files they were sent, to about
+81 % acceptance and up to 533 tok/s; that ban was a bug, as the model then stopped without its
+tool call. Chat decode and prompts held.
 
 The Inkling tier takes the official NVFP4-MX8 pack. Against the NVFP4-q8 pack converted here (two
 runs each, alternating) it read 16K prompts at 7549 and 7577 instead of 7212 and 7190 tok/s and
@@ -85,8 +106,10 @@ decoded within the noise; on wikitext (100 chunks, `inkling2-bf16-base.kld` of
 `jesdga/basalt-kld-bases`, `kv fp8`) both score the same: KLD 0.00431 against 0.00434, same top-1
 97.05 against 97.09 %.
 
-The two Qwen4-35B-A3B rows ran through `experiment.ps1` (baseline arm only, the first benchmark
-after start), one pack at a time. The official NVFP4 pack decodes 41 % faster than the IQ4_XS pack
+Before `8cbd17c7` the Qwen4-35B-A3B row ran through `experiment.ps1` (baseline arm only, the first
+benchmark after start). An IQ4_XS tier, converted from the GGUF that the llama.cpp setup runs, was dropped on
+2026-12-21: on `d5c37c57` it read 177.3 tok/s chat decode, 7317 tok/s 16K prompt and 422.7 tok/s
+agent decode. The official NVFP4 pack decodes 41 % faster than the IQ4_XS pack
 and reads the 16K prompt 73 % faster: all but 2 of its 10,240 experts sit on the card, and the
 prompt path runs NVFP4 experts as FP4 products. The IQ4_XS GGUF under llama.cpp b13016 (MTP depth 1,
 ctx 131072) read 131.4 tok/s chat decode, 3118 tok/s 16K prompt, 167.4 tok/s agent decode and
@@ -215,11 +238,7 @@ run on the August upload, whose first file is `-00001-of-00003`.
 
 ### Qwen4-35B-A3B
 
-Two tiers: the official pack, which is faster, and one converted from the IQ4_XS GGUF that the
-llama.cpp setup runs, which scores slightly closer to BF16 and compares both engines on the same
-weights (*Tiers*).
-
-The `nvfp4` tier downloads the official pack (34.4 GB: calibrated NVFP4 experts, int8 dense
+The tier downloads the official pack (34.4 GB: calibrated NVFP4 experts, int8 dense
 projections and head, FP8 hyper-connections, IQ4_NL n-gram table, MTP and DFlash 2 drafters, draft
 vocabulary), SHA-256 `bf3508be2b110236fe6142182821ef774a7dce3fa18f0c5dc94cd7c49d2531fb`:
 
@@ -234,42 +253,6 @@ and shows its progress; check the hash before use:
 curl.exe -L -C - -o <models>\basalt\Qwen4-35B-A3B-NVFP4.basalt https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/resolve/main/Qwen4-35B-A3B-NVFP4.basalt
 (Get-FileHash <models>\basalt\Qwen4-35B-A3B-NVFP4.basalt -Algorithm SHA256).Hash
 ```
-
-The `iq4_xs` tier converts a self-quantized IQ4_XS GGUF (routed experts IQ4_XS, attention, shared
-expert and hyper-connections Q8_0, output Q6_K, n-gram table Q8_0, llama.cpp b13016) and adds
-RadixArk's DFlash 2 block drafter. The experts are copied byte for byte, so the quality is the
-GGUF's. The converter takes no drafter from the GGUF, and so no draft vocabulary either: DFlash 2
-scores the whole head and the MTP drafter is missing. DFlash 2 reads a draft vocabulary only with an
-int8 head, and adding both gained nothing measurable (*Tiers*).
-
-1. Download the drafter (0.8 GB), revision `cb9d9b21`:
-
-   ```
-   hf download RadixArk/Qwen4-35B-A3B-Dflash2 --local-dir <models>\basalt\Qwen4-35B-A3B-Dflash2
-   ```
-
-2. Copy the GGUF without its MTP block (39 GB, delete it after step 3). llama.cpp counts that block
-   as layer 40 (`block_count` 41, `nextn_predict_layers` 1), the converter copies the count, and the
-   engine refuses 41 layers: "the layer count is not whole groups of 4". With llama.cpp's `gguf-py`
-   on `PYTHONPATH`, write a copy whose `block_count` is 40, without `nextn_predict_layers` and the
-   `blk.40.*` tensors, and with `attention.recurrent_layers` and `attention.compress_ratios` cut
-   to 40 entries; every other key and tensor stays as it is (`gguf_new_metadata.py`'s copy loop).
-
-3. Convert (40.9 GiB, under 2 minutes). In `vendor\basalt`:
-
-   ```
-   .\.venv\Scripts\python.exe tools\convert\convert.py --gguf <models>\basalt\Qwen4-35B-A3B.IQ4_XS.no-mtp.gguf --mmproj <models>\mmproj.Qwen4-35B-A3B.BF16.gguf --compat-bf16 --name "Qwen4-35B-A3B IQ4_XS" --out <models>\basalt\Qwen4-35B-A3B-IQ4_XS.basalt
-   ```
-
-4. Add the drafter (41.4 GiB after). `dflash2_attach.py` reopens its open temporary file by name,
-   which Windows refuses (`PermissionError` on `.dflash2-*.bin`; the pack is rolled back). Until
-   upstream fixes it, run the converter through a wrapper that sets
-   `tempfile.NamedTemporaryFile(delete_on_close=False)` and then runs `convert.py` with `runpy`,
-   with these arguments:
-
-   ```
-   tools\convert\convert.py --drafter <models>\basalt\Qwen4-35B-A3B-Dflash2 --into <models>\basalt\Qwen4-35B-A3B-IQ4_XS.basalt --undo-dir <repo>\.tmp\convert\qwen4-dflash2-undo
-   ```
 
 ### Inkling 2 Mini
 
@@ -310,6 +293,39 @@ The pack is then byte for byte the earlier official NVFP4-q8 file (SHA-256
 `f7b4e5f8e17681c4735a7dfc51ffd8e805c44184fad4e1778b13187d79dc3787`). The release's next commit,
 `ed40e7da`, only adds `"dtype"` to `config.json`, which the converter does not read but records in
 `meta`: from it the file hash differs.
+
+### Mistral 5 Nano
+
+Mistral released Mistral 5 Nano (95.2B parameters, 6.7B active) as a preview, under the Mistral 5
+Ecosystem Open-Weight License: a modified MIT that requires a separate agreement for a
+model-as-a-service business or an organization with more than $1B annual revenue. The tier
+downloads the official pack (59.2 GB: the release's MXFP4 experts bit for bit, MXFP8 projections,
+the MTP drafter and the vision encoder), SHA-256
+`a4112e8130f4ac34979a4e3b41ef93327786e5cb85a8ccc64d8a25a653fcc200`. Needs Basalt 0.9.0
+(`e013a79b`) or later:
+
+```
+curl.exe -L -C - -o <models>\basalt\Mistral-5-Nano\Mistral-5-Nano-Preview-MXFP4.basalt https://huggingface.co/jesdga/Mistral-5-Nano-Basalt/resolve/main/Mistral-5-Nano-Preview-MXFP4.basalt
+```
+
+The connection dropped once here: run the line again and `-C -` resumes. The experts sit in
+page-locked RAM and the card holds copies of as many as fit beside the caches.
+
+### Muse Glimmer 1.5
+
+Meta's Muse Glimmer 1.5 is a dense 30B model (Apache 2.0). The tier downloads the official NVFP4
+pack (19.3 GB: Meta's quantization-aware NVFP4 weights, the DFlash 2 drafter and the vision
+encoder), SHA-256 `81e22de281e86879333edc91f5a0b1c9e0bbd98c58f9a6da013921260cab385e`. Needs
+Basalt 0.10.0 (`a4cfc94f`) or later:
+
+```
+curl.exe -L -C - -o <models>\basalt\Muse-Glimmer-1.5\Muse-Glimmer-1.5-30B-NVFP4.basalt https://huggingface.co/jesdga/Muse-Glimmer-1.5-Basalt/resolve/main/Muse-Glimmer-1.5-30B-NVFP4.basalt
+```
+
+The whole model sits on the card; nothing goes to RAM but the vision encoder. `--gpu-plan` on
+`8cbd17c7` puts the weights and drafter at 16.6 GiB and the largest `int8` context that starts at
+575,488 tokens; vision takes about 356 MiB more than the plan counts (upstream issue #3766), so
+the tier's 262,144 leaves room.
 
 ## Update Basalt
 

@@ -2,8 +2,8 @@
   "version": 2,
   "models": [
     {
-      "model": "D:\\AI\\LLM\\basalt\\Qwen4-35B-A3B\\Qwen4-35B-A3B-IQ4_XS.basalt",
-      "alias": "qwen4-35b-a3b-iq4_xs",
+      "model": "D:\\AI\\LLM\\basalt\\Muse-Glimmer-1.5\\Muse-Glimmer-1.5-30B-NVFP4.basalt",
+      "alias": "muse-glimmer-1.5-nvfp4",
       "gpu": "0",
       "vision": "dynamic",
       "max-context": 262144,
@@ -12,8 +12,7 @@
   ],
   "engine": {
     "conversation-cache-mib": 16384,
-    "conversation-cache-slots": 4,
-    "ple-io": "ram"
+    "conversation-cache-slots": 4
   },
   "server": {
     "host": "0.0.0.0"
