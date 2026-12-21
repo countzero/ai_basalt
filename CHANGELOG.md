@@ -3,6 +3,20 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] - 2026-12-21
+
+_After pulling: stop the server and run `.\update_basalt.ps1 -commit 8cbd17c79b91` in PowerShell 7. It builds the engine of that Basalt commit. For the new tiers, download their packs as README.md -> *Model pack* says. A machine on the Qwen4-35B-A3B IQ4_XS tier moves to the NVFP4 tier._
+
+### Changed
+- Move Basalt to `8cbd17c79b91`: Flash-Next's chat decode rises from 69.4 to 77.2 tok/s and its agent decode from 87.4 to 138.6 tok/s, Qwen4-35B-A3B reads 16K prompts 10 % faster, Inkling 2 Mini holds ([`de9d252`](https://github.com/countzero/ai_basalt/commit/de9d252))
+
+### Added
+- Add the Mistral 5 Nano MXFP4 tier: 143.9 tok/s chat decode, 5764 tok/s 16K prompt ([`de9d252`](https://github.com/countzero/ai_basalt/commit/de9d252))
+- Add the Muse Glimmer 1.5 NVFP4 tier, which runs on the card alone: 139.5 tok/s chat decode, 4515 tok/s 16K prompt ([`de9d252`](https://github.com/countzero/ai_basalt/commit/de9d252))
+
+### Removed
+- Remove the Qwen4-35B-A3B IQ4_XS tier: the NVFP4 tier decodes 41 % faster at nearly the same quality ([`de9d252`](https://github.com/countzero/ai_basalt/commit/de9d252))
+
 ## [2.5.0] - 2026-12-15
 
 _After pulling: stop the server and run `.\update_basalt.ps1 -commit d5c37c57e965` in PowerShell 7. It builds the engine of that Basalt commit and makes its Python environment with uv, which it downloads when none is on the PATH._
@@ -85,6 +99,7 @@ _Initial release._
 - Add `start.ps1`, and `benchmark.ps1`, which runs Strata's benchmark suite against the running server ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 - Add the agent rules and the plan-review and release skills ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 
+[2.6.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.6.0
 [2.5.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.5.0
 [2.4.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.4.0
 [2.3.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.3.0
