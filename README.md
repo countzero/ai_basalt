@@ -33,15 +33,23 @@ server at a time.
 
 | Tier file                                                  | Hardware                                                  | Server            | Chat decode | 16K prompt  | Agent decode | Agent cache hit |
 | ---------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ----------- | ----------- | ------------ | --------------- |
-| `mistral-5-nano.mxfp4.24GB_VRAM_192GB_RAM`                 | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8cbd17c7` | 143.9 tok/s | 5764 tok/s  | 169.5 tok/s  | 69.2 %          |
-| `muse-glimmer-1.5.nvfp4.24GB_VRAM_192GB_RAM`               | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8cbd17c7` | 139.5 tok/s | 4515 tok/s  | 114.5 tok/s  | 72.1 %          |
-| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8cbd17c7` | 77.2 tok/s  | 3660 tok/s  | 138.6 tok/s  | 71.2 %          |
+| `mistral-5-nano.mxfp4.24GB_VRAM_192GB_RAM`                 | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `47f8ea32` | 149.1 tok/s | 6276 tok/s  | 167.9 tok/s  | 69.2 %          |
+| `muse-glimmer-1.5.nvfp4.24GB_VRAM_192GB_RAM`               | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `47f8ea32` | 143.2 tok/s | 4514 tok/s  | 135.6 tok/s  | 72.1 %          |
+| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `47f8ea32` | 74.8 tok/s  | 3673 tok/s  | 122.1 tok/s  | 71.2 %          |
 | `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Strata v0.2.9     | 74.7 tok/s  | 2780 tok/s  | 84.4 tok/s   | 69.1 %          |
-| `inkling-2-mini.nvfp4-mx8.24GB_VRAM_192GB_RAM`             | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8cbd17c7` | 152.7 tok/s | 6720 tok/s  | 163.7 tok/s  | 69.2 %          |
-| `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8cbd17c7` | 251.4 tok/s | 12591 tok/s | 469.2 tok/s  | 70.7 %          |
+| `inkling-2-mini.nvfp4-mx8.24GB_VRAM_192GB_RAM`             | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `47f8ea32` | 151.4 tok/s | 6803 tok/s  | 154.2 tok/s  | 69.2 %          |
+| `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `47f8ea32` | 274.0 tok/s | 12369 tok/s | 711.1 tok/s  | 70.7 %          |
 
-All Basalt rows ran on 2026-12-21, one fresh start per tier, on mains with Windows' Balanced plan
-in "Best performance" mode. On `d5c37c57` they read 69.4, 3635, 87.4 and 71.2 % (Flash-Next),
+All Basalt rows ran on 2026-12-22, one fresh start per tier, on mains with Windows' Balanced plan
+in "Best performance" mode. On `8cbd17c7` they read 143.9, 5764, 169.5 and 69.2 % (Nano), 139.5,
+4515, 114.5 and 72.1 % (Glimmer), 77.2, 3660, 138.6 and 71.2 % (Flash-Next), 152.7, 6720, 163.7
+and 69.2 % (Inkling) and 251.4, 12591, 469.2 and 70.7 % (Qwen4 NVFP4). The evening before the
+update, `experiment.ps1` (5 runs, first and last start) read `8cbd17c7` at 272.6 and 265.0 chat,
+12500 and 12252 16K prompt and 661.8 and 663.9 agent decode (Qwen4), and 141.8 and 141.0, 5759 and
+5740, 175.3 and 177.6 (Nano): Qwen4's gain over the old row is mostly run-to-run spread, while
+Nano's 16K prompt gain (+9 %, its runs spanned 5714-5806) and Glimmer's agent decode (+18 %, the
+upstream drafting work) hold. Flash-Next's agent decode (122.1, 96-163 within the run) is inside
+its known spread. On `d5c37c57` they read 69.4, 3635, 87.4 and 71.2 % (Flash-Next),
 153.5, 6786, 160.4 and 69.2 % (Inkling) and 241.0, 11398, 571.9 and 70.7 % (Qwen4 NVFP4); Qwen4's
 agent turns range from 231 to 670 tok/s within one run, so its agent median moves more than the
 other columns. On `af6ccdb2` they read 76.1, 3414, 114.8 and 71.0 % (Flash-Next), 132.7, 7549,
