@@ -3,6 +3,18 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.0] - 2026-12-22
+
+_After pulling: stop the server and run `.\update_basalt.ps1 -commit 1c24873e71de` in PowerShell 7. It builds the engine of that Basalt commit. For the new tiers, download their packs as README.md -> *Model pack* says._
+
+### Changed
+- Move Basalt to `1c24873e71de`: Muse Glimmer 1.5 reads 16K prompts 7 % faster (4842 tok/s), while Mistral 5 Nano, Qwen4-35B-A3B, Inkling 2 Mini and Flash-Next hold or gain within one run each ([`94406e2`](https://github.com/countzero/ai_basalt/commit/94406e2))
+
+### Added
+- Add the DeepSeek-V4.1-Flash 1214 UD-IQ1_M tier, the faster of the two: 33.8 tok/s chat decode, 2233 tok/s 16K prompt ([`94406e2`](https://github.com/countzero/ai_basalt/commit/94406e2))
+- Add the DeepSeek-V4.1-Flash 1214 STQ-2.250bpw tier, the more accurate of the two by upstream's figures: 19.9 tok/s chat decode, 2093 tok/s 16K prompt ([`94406e2`](https://github.com/countzero/ai_basalt/commit/94406e2))
+- Keep 7 GiB of VRAM free in both DeepSeek tiers (`vram-reserve-mib` 7168), without which they fail to load with a CUDA out-of-memory error ([`94406e2`](https://github.com/countzero/ai_basalt/commit/94406e2))
+
 ## [2.7.0] - 2026-12-22
 
 _After pulling: stop the server and run `.\update_basalt.ps1 -commit 47f8ea32d23e` in PowerShell 7. It builds the engine of that Basalt commit._
@@ -106,6 +118,7 @@ _Initial release._
 - Add `start.ps1`, and `benchmark.ps1`, which runs Strata's benchmark suite against the running server ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 - Add the agent rules and the plan-review and release skills ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 
+[2.8.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.8.0
 [2.7.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.7.0
 [2.6.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.6.0
 [2.5.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.5.0
