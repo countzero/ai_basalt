@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "model": "D:\\AI\\LLM\\basalt\\DeepSeek-V4.1-Flash-1214\\DeepSeek-V4.1-Flash-1214-STQ-2.250bpw.basalt",
+      "alias": "deepseek-v4.1-flash-1214-stq-2.250bpw",
+      "gpu": "0",
+      "vision": "dynamic",
+      "max-context": 262144,
+      "kv": "fp8"
+    }
+  ],
+  "engine": {
+    "conversation-cache-mib": 4096,
+    "conversation-cache-slots": 4,
+    "ple-io": "direct",
+    "vram-reserve-mib": 7168
+  },
+  "server": {
+    "host": "0.0.0.0"
+  }
+}

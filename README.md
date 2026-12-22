@@ -3,8 +3,9 @@
 My [Basalt](https://github.com/jesdga95/basalt) setup, shared between machines: Basalt pinned as a
 submodule, plus one run config per hardware tier. For Qwen3.8-Flash-Next it mirrors
 [ai_strata](https://github.com/countzero/ai_strata), so both servers can be compared on one
-machine; Inkling 2 Mini, Qwen4-35B-A3B, Mistral 5 Nano and Muse Glimmer 1.5 run only here. Basalt runs only on NVIDIA Blackwell cards (sm_120). Model files live
-outside the repository; each tier file names their paths.
+machine; Inkling 2 Mini, Qwen4-35B-A3B, Mistral 5 Nano, Muse Glimmer 1.5 and DeepSeek-V4.1-Flash
+run only here. Basalt runs only on NVIDIA Blackwell cards (sm_120). Model files live outside the
+repository; each tier file names their paths.
 
 ## Usage
 
@@ -31,17 +32,24 @@ Medians of Strata's `tools\strata_bench.py` (default suite, copied into `tools\s
 running server, 3 runs per row: Basalt through `.\benchmark.ps1`, Strata through ai_strata's, one
 server at a time.
 
-| Tier file                                                  | Hardware                                                  | Server            | Chat decode | 16K prompt  | Agent decode | Agent cache hit |
-| ---------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ----------- | ----------- | ------------ | --------------- |
-| `mistral-5-nano.mxfp4.24GB_VRAM_192GB_RAM`                 | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `47f8ea32` | 149.1 tok/s | 6276 tok/s  | 167.9 tok/s  | 69.2 %          |
-| `muse-glimmer-1.5.nvfp4.24GB_VRAM_192GB_RAM`               | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `47f8ea32` | 143.2 tok/s | 4514 tok/s  | 135.6 tok/s  | 72.1 %          |
-| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `47f8ea32` | 74.8 tok/s  | 3673 tok/s  | 122.1 tok/s  | 71.2 %          |
-| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Strata v0.2.9     | 74.7 tok/s  | 2780 tok/s  | 84.4 tok/s   | 69.1 %          |
-| `inkling-2-mini.nvfp4-mx8.24GB_VRAM_192GB_RAM`             | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `47f8ea32` | 151.4 tok/s | 6803 tok/s  | 154.2 tok/s  | 69.2 %          |
-| `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `47f8ea32` | 274.0 tok/s | 12369 tok/s | 711.1 tok/s  | 70.7 %          |
+| Tier file                                                   | Hardware                                                  | Server            | Chat decode | 16K prompt  | Agent decode | Agent cache hit |
+| ----------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ----------- | ----------- | ------------ | --------------- |
+| `mistral-5-nano.mxfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `1c24873e` | 168.1 tok/s | 6232 tok/s  | 206.1 tok/s  | 69.2 %          |
+| `muse-glimmer-1.5.nvfp4.24GB_VRAM_192GB_RAM`                | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `1c24873e` | 148.2 tok/s | 4842 tok/s  | 123.6 tok/s  | 72.1 %          |
+| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM`  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `1c24873e` | 76.7 tok/s  | 3729 tok/s  | 116.9 tok/s  | 71.2 %          |
+| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM`  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Strata v0.2.9     | 74.7 tok/s  | 2780 tok/s  | 84.4 tok/s   | 69.1 %          |
+| `inkling-2-mini.nvfp4-mx8.24GB_VRAM_192GB_RAM`              | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `1c24873e` | 155.2 tok/s | 6695 tok/s  | 153.7 tok/s  | 69.2 %          |
+| `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                   | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `1c24873e` | 262.6 tok/s | 12384 tok/s | 670.9 tok/s  | 70.7 %          |
+| `deepseek-v4.1-flash-1214.ud-iq1_m.24GB_VRAM_192GB_RAM`     | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `1c24873e` | 33.8 tok/s  | 2233 tok/s  | 44.9 tok/s   | 71.2 %          |
+| `deepseek-v4.1-flash-1214.stq-2.250bpw.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `1c24873e` | 19.9 tok/s  | 2093 tok/s  | 19.6 tok/s   | 71.2 %          |
 
 All Basalt rows ran on 2026-12-22, one fresh start per tier, on mains with Windows' Balanced plan
-in "Best performance" mode. On `8cbd17c7` they read 143.9, 5764, 169.5 and 69.2 % (Nano), 139.5,
+in "Best performance" mode. On `47f8ea32`, the same day, they read 149.1, 6276, 167.9 and 69.2 %
+(Nano), 143.2, 4514, 135.6 and 72.1 % (Glimmer), 74.8, 3673, 122.1 and 71.2 % (Flash-Next), 151.4,
+6803, 154.2 and 69.2 % (Inkling) and 274.0, 12369, 711.1 and 70.7 % (Qwen4 NVFP4). Three more
+starts of Glimmer on `1c24873e` read 150.0-153.0 chat, 4805-4837 16K prompt and 124.4, 130.3 and
+134.0 agent decode: its prompt gain holds, its lower agent decode is mostly spread. Nano's higher
+decode comes from one run. On `8cbd17c7` they read 143.9, 5764, 169.5 and 69.2 % (Nano), 139.5,
 4515, 114.5 and 72.1 % (Glimmer), 77.2, 3660, 138.6 and 71.2 % (Flash-Next), 152.7, 6720, 163.7
 and 69.2 % (Inkling) and 251.4, 12591, 469.2 and 70.7 % (Qwen4 NVFP4). The evening before the
 update, `experiment.ps1` (5 runs, first and last start) read `8cbd17c7` at 272.6 and 265.0 chat,
@@ -71,6 +79,28 @@ The Nano tier runs `kv fp8`, upstream's default. Against `int8` (`experiment.ps1
 `8cbd17c7`) `int8` decoded chat at 131.8 against 143.3 and 139.5 tok/s (`fp8` first and last),
 read 4K prompts at 3179 against 3639 and 3605 and 16K prompts at 5667 against 5752 and 5767, and
 decoded agent turns at 180.7 against 168.4 and 171.2, within that metric's spread.
+
+The DeepSeek tiers set `vram-reserve-mib` 7168. Without it the start pins experts until CUDA fails
+for good: `host VMM rollback on CUDA0 at 112.76 GiB`, then `cudaDeviceSynchronize: out of memory`.
+A pinning test without Basalt shows why the reserve helps: with 6.6 GiB of VRAM free or more, this
+machine pinned 152 GiB of RAM, with 4.6 GiB or less only 130 GiB. Why the driver does that, and why
+Basalt already fails at 113 GiB, is open. With the reserve every expert is in RAM and none on the
+SSD: 123 GiB for UD-IQ1_M, all of it pinned, and 143 GiB for STQ, with 1 of 40 layers unpinned. The
+card holds copies of 16 (UD-IQ1_M) and 9 (STQ) of 384 experts per layer. `resident-budget-gib` 110
+also starts, but reads the rest from the SSD (chat decode, 16K prompt and agent decode in tok/s, on
+`1c24873e`):
+
+| Pack         | Setting                    | Chat decode | 16K prompt  | Agent decode |
+| ------------ | -------------------------- | ----------- | ----------- | ------------ |
+| UD-IQ1_M     | `vram-reserve-mib` 7168    | 33.8        | 2233        | 44.9         |
+| UD-IQ1_M     | `resident-budget-gib` 110  | 22.0 / 23.6 | 1802 / 1801 | 37.6 / 28.6  |
+| STQ-2.250bpw | `vram-reserve-mib` 7168    | 19.9        | 2093        | 19.6         |
+| STQ-2.250bpw | `resident-budget-gib` 110  | 9.7         | 1873        | 11.5         |
+
+STQ is the more accurate pack. On wikitext upstream reads PPL 2.973 for STQ-2.250bpw and 3.375 for
+UD-IQ1_M, where the unquantized model reads 2.800 (`vendor\basalt\docs\precision\deepseek41.md`; the
+STQ figures are its author's). Their KLD figures use different references and do not compare.
+Neither pack's quality was measured here.
 
 The Basalt rows ran on driver 621.40, the Strata row on 597.30. The Flash-Next Basalt row is the
 official UD-IQ4_XS pack; the Strata row reads Unsloth's August GGUF, which the pack converted here
@@ -334,6 +364,27 @@ The whole model sits on the card; nothing goes to RAM but the vision encoder. `-
 `8cbd17c7` puts the weights and drafter at 16.6 GiB and the largest `int8` context that starts at
 575,488 tokens; vision takes about 356 MiB more than the plan counts (upstream issue #3766), so
 the tier's 262,144 leaves room.
+
+### DeepSeek-V4.1-Flash
+
+Two tiers run the 1214 checkpoint (MIT). UD-IQ1_M is the faster one, STQ-2.250bpw the more
+accurate one (*Tiers*). Either fills the RAM, so only one runs at a time.
+
+The official UD-IQ1_M pack (260.0 GB: Unsloth's weights, the DSpark drafter and the vision
+encoder), SHA-256 `2417c22e6485749cff27a308d6816ef6a02f1ca95412877e2110f5709846b4c3`:
+
+```
+curl.exe -L -C - -o <models>\basalt\DeepSeek-V4.1-Flash-1214\DeepSeek-V4.1-Flash-1214-UD-IQ1_M.basalt https://huggingface.co/jesdga/DeepSeek-V4.1-Flash-1214-Basalt/resolve/main/DeepSeek-V4.1-Flash-1214-UD-IQ1_M.basalt
+```
+
+The community STQ-2.250bpw pack (334.1 GB), SHA-256
+`970aba8080fb9cc0414af9ea0dc1790bdf2a9537a33a903c547645d4f7e95fb0`:
+
+```
+curl.exe -L -C - -o <models>\basalt\DeepSeek-V4.1-Flash-1214\DeepSeek-V4.1-Flash-1214-STQ-2.250bpw.basalt https://huggingface.co/florian862-art/DeepSeek-V4.1-Flash-1214-STQ-Basalt/resolve/main/DeepSeek-V4.1-Flash-1214-STQ-2.250bpw.basalt
+```
+
+Both read their n-gram table from the SSD (`ple-io direct`).
 
 ## Update Basalt
 
