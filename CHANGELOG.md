@@ -3,6 +3,13 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2026-12-22
+
+_After pulling: stop the server and run `.\update_basalt.ps1 -commit 47f8ea32d23e` in PowerShell 7. It builds the engine of that Basalt commit._
+
+### Changed
+- Move Basalt to `47f8ea32d23e`: Mistral 5 Nano reads 16K prompts 9 % faster (6276 tok/s) and Muse Glimmer 1.5 decodes agent turns 18 % faster (135.6 tok/s), while Qwen4-35B-A3B, Inkling 2 Mini and Flash-Next hold within their spread ([`061e092`](https://github.com/countzero/ai_basalt/commit/061e092))
+
 ## [2.6.0] - 2026-12-21
 
 _After pulling: stop the server and run `.\update_basalt.ps1 -commit 8cbd17c79b91` in PowerShell 7. It builds the engine of that Basalt commit. For the new tiers, download their packs as README.md -> *Model pack* says. A machine on the Qwen4-35B-A3B IQ4_XS tier moves to the NVFP4 tier._
@@ -99,6 +106,7 @@ _Initial release._
 - Add `start.ps1`, and `benchmark.ps1`, which runs Strata's benchmark suite against the running server ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 - Add the agent rules and the plan-review and release skills ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 
+[2.7.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.7.0
 [2.6.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.6.0
 [2.5.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.5.0
 [2.4.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.4.0
