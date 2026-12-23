@@ -3,6 +3,18 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.0] - 2026-12-23
+
+_After pulling: stop the server and run `.\update_basalt.ps1 -commit b9aacfdb5876` in PowerShell 7. It builds the engine of that Basalt commit. A machine on the DeepSeek-V4.1-Flash UD-IQ1_M tier moves to the STQ-2.250bpw tier, one on the Inkling 2 Mini tier to the Mistral 5 Nano tier; download their packs as README.md -> *Model pack* says._
+
+### Changed
+- Move Basalt to `b9aacfdb5876` (0.11.0): Mistral 5 Nano decodes chat 9 % faster (183.7 tok/s), while the other tiers hold or gain within one run each ([`2c4c92d`](https://github.com/countzero/ai_basalt/commit/2c4c92d))
+- Keep the tier file read-only while the server runs, so no device on the network can change it in Basalt's new web config editor ([`2c4c92d`](https://github.com/countzero/ai_basalt/commit/2c4c92d))
+
+### Removed
+- Remove the DeepSeek-V4.1-Flash 1214 UD-IQ1_M tier: STQ-2.250bpw is more accurate by upstream's figures, and Mistral 5 Nano decodes more than four times as fast ([`2c4c92d`](https://github.com/countzero/ai_basalt/commit/2c4c92d))
+- Remove the Inkling 2 Mini tier: Mistral 5 Nano is faster and scores higher on the Artificial Analysis Intelligence Index ([`2c4c92d`](https://github.com/countzero/ai_basalt/commit/2c4c92d))
+
 ## [2.8.1] - 2026-12-23
 
 ### Changed
@@ -127,6 +139,7 @@ _Initial release._
 - Add `start.ps1`, and `benchmark.ps1`, which runs Strata's benchmark suite against the running server ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 - Add the agent rules and the plan-review and release skills ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 
+[2.9.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.9.0
 [2.8.1]: https://github.com/countzero/ai_basalt/releases/tag/v2.8.1
 [2.8.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.8.0
 [2.7.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.7.0
