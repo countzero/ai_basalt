@@ -3,6 +3,15 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.1] - 2026-12-23
+
+### Changed
+- Keep 1 GiB instead of 7 GiB of VRAM free once a DeepSeek-V4.1-Flash tier has loaded, which `start.ps1` now sets: chat decodes at 40.0 instead of 33.8 tok/s (UD-IQ1_M) and 22.8 instead of 19.9 tok/s (STQ-2.250bpw), while UD-IQ1_M reads 16K prompts about 16 % slower ([`b5641a8`](https://github.com/countzero/ai_basalt/commit/b5641a8))
+- Raise the context of both DeepSeek-V4.1-Flash tiers from 262,144 to 1,048,576 tokens ([`b5641a8`](https://github.com/countzero/ai_basalt/commit/b5641a8))
+
+### Added
+- Add the models' Artificial Analysis Intelligence Index scores to the README ([`b5641a8`](https://github.com/countzero/ai_basalt/commit/b5641a8))
+
 ## [2.8.0] - 2026-12-22
 
 _After pulling: stop the server and run `.\update_basalt.ps1 -commit 1c24873e71de` in PowerShell 7. It builds the engine of that Basalt commit. For the new tiers, download their packs as README.md -> *Model pack* says._
@@ -118,6 +127,7 @@ _Initial release._
 - Add `start.ps1`, and `benchmark.ps1`, which runs Strata's benchmark suite against the running server ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 - Add the agent rules and the plan-review and release skills ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 
+[2.8.1]: https://github.com/countzero/ai_basalt/releases/tag/v2.8.1
 [2.8.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.8.0
 [2.7.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.7.0
 [2.6.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.6.0
