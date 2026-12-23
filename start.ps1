@@ -12,8 +12,11 @@ Checks first that the engine is built, that the tier file's model exists and
 that no other server (such as Strata) listens on the port. It never stops
 another server: stop it yourself, it may have clients.
 
-The DeepSeek tiers need much free VRAM only while they load. Once the model is
-loaded, the script lowers their reserve, so the card holds more experts.
+The DeepSeek tier needs much free VRAM only while it loads. Once the model is
+loaded, the script lowers its reserve, so the card holds more experts.
+
+The tier file is read-only while the server runs, so nobody on the network can
+change it in the web console.
 
 .PARAMETER tier
 The tier file: its name in presets\ (with or without .json) or a path.
@@ -56,7 +59,6 @@ $basalt = Join-Path $PSScriptRoot "vendor\basalt\bin\basalt.exe"
 # VRAM in MiB to keep free once the model is loaded; the tier file's vram-reserve-mib holds while it
 # loads. A tier file cannot carry this: Basalt stops on an unknown key. README.md -> Tiers.
 $loadedReserveMiB = @{
-    "deepseek-v4.1-flash-1214.ud-iq1_m.24GB_VRAM_192GB_RAM"     = 1024
     "deepseek-v4.1-flash-1214.stq-2.250bpw.24GB_VRAM_192GB_RAM" = 1024
 }
 
@@ -65,7 +67,7 @@ if (-not (Test-Path -Path $basalt)) {
 }
 
 if (!$tier) {
-    $tiers = @(Get-ChildItem -Path $presetsPath -Filter "*.json" -File | Where-Object { $_.Name -notmatch '\.totals(\..+)?\.json$' })
+    $tiers = @(Get-ChildItem -Path $presetsPath -Filter "*.json" -File | Where-Object { $_.Name -notmatch '\.(totals(\..+)?|prev)\.json$' })
 
     if ($tiers.Count -ne 1) {
         Write-Host ""
@@ -137,6 +139,14 @@ if ($reserve) {
     } | Out-Null
 }
 
-& $basalt serve --config $configPath --port $port
+# Basalt's web console lets every device on the network edit the config of a server without an API
+# key, but refuses a read-only file.
+Set-ItemProperty -Path $configPath -Name "IsReadOnly" -Value $true
+
+try {
+    & $basalt serve --config $configPath --port $port
+} finally {
+    Set-ItemProperty -Path $configPath -Name "IsReadOnly" -Value $false
+}
 
 exit $LASTEXITCODE

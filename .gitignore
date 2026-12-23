@@ -6,3 +6,7 @@ presets/*.totals*.json
 
 # Python's byte code of the benchmark tools.
 __pycache__/
+
+# Left by a config save from Basalt's web console, also a refused one
+presets/*.prev.json
+presets/.basalt-config-*.tmp
