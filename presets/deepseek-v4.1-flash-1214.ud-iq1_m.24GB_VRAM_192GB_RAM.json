@@ -6,7 +6,7 @@
       "alias": "deepseek-v4.1-flash-1214-ud-iq1_m",
       "gpu": "0",
       "vision": "dynamic",
-      "max-context": 262144,
+      "max-context": 1048576,
       "kv": "fp8"
     }
   ],

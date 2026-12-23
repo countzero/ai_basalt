@@ -12,6 +12,9 @@ Checks first that the engine is built, that the tier file's model exists and
 that no other server (such as Strata) listens on the port. It never stops
 another server: stop it yourself, it may have clients.
 
+The DeepSeek tiers need much free VRAM only while they load. Once the model is
+loaded, the script lowers their reserve, so the card holds more experts.
+
 .PARAMETER tier
 The tier file: its name in presets\ (with or without .json) or a path.
 Defaults to the only tier file in presets\.
@@ -50,6 +53,13 @@ $ErrorActionPreference = "Stop"
 $presetsPath = Join-Path $PSScriptRoot "presets"
 $basalt = Join-Path $PSScriptRoot "vendor\basalt\bin\basalt.exe"
 
+# VRAM in MiB to keep free once the model is loaded; the tier file's vram-reserve-mib holds while it
+# loads. A tier file cannot carry this: Basalt stops on an unknown key. README.md -> Tiers.
+$loadedReserveMiB = @{
+    "deepseek-v4.1-flash-1214.ud-iq1_m.24GB_VRAM_192GB_RAM"     = 1024
+    "deepseek-v4.1-flash-1214.stq-2.250bpw.24GB_VRAM_192GB_RAM" = 1024
+}
+
 if (-not (Test-Path -Path $basalt)) {
     throw "vendor\basalt\bin\basalt.exe is missing. Run .\update_basalt.ps1 first."
 }
@@ -77,7 +87,8 @@ if (!$tier) {
     }
 }
 
-$model = @((Get-Content -Raw -Path $configPath | ConvertFrom-Json).models)[0].model
+$entry = @((Get-Content -Raw -Path $configPath | ConvertFrom-Json).models)[0]
+$model = $entry.model
 
 if (-not $model -or -not (Test-Path -Path $model)) {
     throw "The tier file's model '${model}' does not exist. Build it as README.md -> Model pack says."
@@ -94,6 +105,37 @@ Write-Host "Starting Basalt..." -ForegroundColor "Yellow"
 Write-Host "Version: $(git -C (Join-Path $PSScriptRoot 'vendor\basalt') rev-parse --short=12 HEAD)" -ForegroundColor "DarkYellow"
 Write-Host "Tier: $(Split-Path -Path $configPath -LeafBase)" -ForegroundColor "DarkYellow"
 Write-Host "Port: ${port}" -ForegroundColor "DarkYellow"
+
+$reserve = $loadedReserveMiB[(Split-Path -Path $configPath -LeafBase)]
+
+if ($reserve) {
+    Write-Host "VRAM reserve once loaded: ${reserve} MiB" -ForegroundColor "DarkYellow"
+
+    Start-ThreadJob -StreamingHost $Host -ArgumentList $port, $reserve, $entry.alias -ScriptBlock {
+        Param ($port, $reserve, $model)
+
+        $url = "http://127.0.0.1:${port}/v1"
+        $deadline = (Get-Date).AddMinutes(15)
+
+        do {
+            Start-Sleep -Seconds 2
+            try { $loaded = (Invoke-RestMethod -Uri "${url}/status" -TimeoutSec 5).loaded } catch { $loaded = $false }
+        } until ($loaded -or (Get-Date) -gt $deadline)
+
+        try {
+            if (-not $loaded) { throw "the model did not load within 15 minutes" }
+
+            # Before its first prompt the engine keeps VRAM back for prompt buffers and would place fewer experts.
+            $warmup = @{ model = $model; max_tokens = 8; messages = @(@{ role = "user"; content = "Hi" }) } | ConvertTo-Json -Depth 4
+            Invoke-RestMethod -Uri "${url}/chat/completions" -Method "Post" -ContentType "application/json" -Body $warmup -TimeoutSec 180 | Out-Null
+
+            $body = @{ reserve_mib = $reserve } | ConvertTo-Json
+            Invoke-RestMethod -Uri "${url}/vram" -Method "Post" -ContentType "application/json" -Body $body -TimeoutSec 180 | Out-Null
+        } catch {
+            Write-Host "VRAM reserve not lowered, the model keeps the tier file's: $_" -ForegroundColor "Red"
+        }
+    } | Out-Null
+}
 
 & $basalt serve --config $configPath --port $port
 

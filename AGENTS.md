@@ -24,6 +24,8 @@ one stays on ai_strata.
 - `port` stays out: `start.ps1` sets it (default 8084, next to ai_strata's 8083). Basalt stops at startup
   on an unknown key or a key in the wrong block, so check a new key against
   `vendor/basalt/docs/configuration/index.md` before adding it.
+- The DeepSeek tiers' `vram-reserve-mib` 7168 is for loading only: `start.ps1` lowers it afterwards
+  (`$loadedReserveMiB`, keyed by tier file name). Rename a tier there too.
 - Change a value only with a `benchmark.ps1` run before and after, on the same Basalt commit.
   The numbers go into `README.md` -> *Tiers* and into the commit message.
 

@@ -40,13 +40,13 @@ server at a time.
 | `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM`  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Strata v0.2.9     | 74.7 tok/s  | 2780 tok/s  | 84.4 tok/s   | 69.1 %          |
 | `inkling-2-mini.nvfp4-mx8.24GB_VRAM_192GB_RAM`              | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `1c24873e` | 155.2 tok/s | 6695 tok/s  | 153.7 tok/s  | 69.2 %          |
 | `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                   | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `1c24873e` | 262.6 tok/s | 12384 tok/s | 670.9 tok/s  | 70.7 %          |
-| `deepseek-v4.1-flash-1214.ud-iq1_m.24GB_VRAM_192GB_RAM`     | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `1c24873e` | 33.8 tok/s  | 2233 tok/s  | 44.9 tok/s   | 71.2 %          |
-| `deepseek-v4.1-flash-1214.stq-2.250bpw.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `1c24873e` | 19.9 tok/s  | 2093 tok/s  | 19.6 tok/s   | 71.2 %          |
+| `deepseek-v4.1-flash-1214.ud-iq1_m.24GB_VRAM_192GB_RAM`     | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `1c24873e` | 40.0 tok/s  | 1913 tok/s  | 43.2 tok/s   | 71.2 %          |
+| `deepseek-v4.1-flash-1214.stq-2.250bpw.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `1c24873e` | 22.8 tok/s  | 2158 tok/s  | 26.5 tok/s   | 71.2 %          |
 
-All Basalt rows ran on 2026-12-22, one fresh start per tier, on mains with Windows' Balanced plan
-in "Best performance" mode. On `47f8ea32`, the same day, they read 149.1, 6276, 167.9 and 69.2 %
-(Nano), 143.2, 4514, 135.6 and 72.1 % (Glimmer), 74.8, 3673, 122.1 and 71.2 % (Flash-Next), 151.4,
-6803, 154.2 and 69.2 % (Inkling) and 274.0, 12369, 711.1 and 70.7 % (Qwen4 NVFP4). Three more
+The Basalt rows ran on 2026-12-22, the DeepSeek ones on 2026-12-23, one fresh start per tier, on
+mains with Windows' Balanced plan in "Best performance" mode. On `47f8ea32`, also on 2026-12-22,
+they read 149.1, 6276, 167.9 and 69.2 % (Nano), 143.2, 4514, 135.6 and 72.1 % (Glimmer), 74.8,
+3673, 122.1 and 71.2 % (Flash-Next), 151.4, 6803, 154.2 and 69.2 % (Inkling) and 274.0, 12369, 711.1 and 70.7 % (Qwen4 NVFP4). Three more
 starts of Glimmer on `1c24873e` read 150.0-153.0 chat, 4805-4837 16K prompt and 124.4, 130.3 and
 134.0 agent decode: its prompt gain holds, its lower agent decode is mostly spread. Nano's higher
 decode comes from one run. On `8cbd17c7` they read 143.9, 5764, 169.5 and 69.2 % (Nano), 139.5,
@@ -97,10 +97,54 @@ also starts, but reads the rest from the SSD (chat decode, 16K prompt and agent 
 | STQ-2.250bpw | `vram-reserve-mib` 7168    | 19.9        | 2093        | 19.6         |
 | STQ-2.250bpw | `resident-budget-gib` 110  | 9.7         | 1873        | 11.5         |
 
+Only loading needs that reserve. Once the model is loaded, `start.ps1` sends one short request and
+lowers the reserve to 1024 MiB with `POST /v1/vram`, so the card holds more experts: 32 instead of
+13 per layer (UD-IQ1_M) and 22 instead of 7 (STQ) at the full context. Basalt loads with the tier
+file's reserve again after an unload, then applies the lower one by itself. `experiment.ps1` and a
+direct `basalt serve` do not lower it. Medians per fresh start in tok/s, on `1c24873e`; the STQ rows
+at 262144 are one server whose reserve was changed while it ran, 7168 first and last:
+
+| Pack         | `max-context` | Reserve once loaded | Chat decode        | 16K prompt         | Agent decode       |
+| ------------ | ------------- | ------------------- | ------------------ | ------------------ | ------------------ |
+| UD-IQ1_M     | 1048576       | 7168                | 33.5 / 34.6        | 2246 / 2286        | 41.7 / 31.1        |
+| UD-IQ1_M     | 1048576       | 5000                | 36.1 / 39.0        | 2194 / 2195        | 40.9 / 34.5        |
+| UD-IQ1_M     | 1048576       | 1024 (the tier)     | 43.0 / 43.7 / 40.0 | 1894 / 1910 / 1913 | 44.8 / 60.9 / 43.2 |
+| UD-IQ1_M     | 262144        | 7168                | 34.0 / 35.4        | 2279 / 2290        | 32.8 / 32.8        |
+| STQ-2.250bpw | 262144        | 7168                | 19.4 / 18.2        | 2112 / 2128        | 19.4 / 18.3        |
+| STQ-2.250bpw | 262144        | 1024                | 23.9               | 2156               | 26.3               |
+| STQ-2.250bpw | 1048576       | 1024 (the tier)     | 22.9 / 22.8        | 2167 / 2158        | 22.8 / 26.5        |
+
+UD-IQ1_M gains about a quarter in chat and reads a 16K prompt about 16 % slower; STQ gains about a
+fifth in chat and reads no slower. UD-IQ1_M's agent decode moves too much between starts for a
+figure. An agent turn's first token takes about 0.35 s longer than at 262144 with 7168 (2.4 against
+2.1 s, UD-IQ1_M).
+
+Both tiers run the model's full context of 1,048,576 tokens. Each found a code hidden in a prompt
+of 971,063 tokens (UD-IQ1_M in 10.2 minutes, STQ in 10.9) and read an image, with at least 1.9 GiB
+of VRAM free. Those prompts repeat 20 words, and the suite's 16K prompts repeat text too, so the
+n-gram table's rows are in memory after the first one. New text reads slower: source code and docs
+of 195,000 to 236,000 tokens read at 446-826 tok/s (STQ) and 567-1107 (UD-IQ1_M), and the first 16K
+prompt after start at about 700. At those speeds a full context of new text takes about 15 to 40
+minutes.
+
+`route-prior 0.1`, which prefers experts already on the card, is left off. With 5000 MiB kept free it
+decoded chat at 43.3 and 43.9 tok/s against 34.5, 37.8 and 40.1 without it, but on wikitext (100
+chunks, UD-IQ1_M, `dsv41-bf16-base.kld` of `jesdga/basalt-kld-bases`, reserve 7168) it cost quality:
+
+| `route-prior` | KLD mean        | Same top-1      | PPL           |
+| ------------- | --------------- | --------------- | ------------- |
+| off           | 0.4007 / 0.4020 | 80.25 / 80.25 % | 3.382 / 3.390 |
+| 0.1           | 0.4099          | 79.75 %         | 3.424         |
+
+Paired by chunk against the two runs without it, that is 0.0092 and 0.0079 KLD more (95 % intervals
+0.0062-0.0122 and 0.0046-0.0113), about twice upstream's figure from a 32 GB card. The reference is
+the older 1017 checkpoint, so only the differences count. `pool-workers` 15 and 19 and `spec` 3 and 4
+gave no clear gain (one run each); `spec 0` decoded slower.
+
 STQ is the more accurate pack. On wikitext upstream reads PPL 2.973 for STQ-2.250bpw and 3.375 for
 UD-IQ1_M, where the unquantized model reads 2.800 (`vendor\basalt\docs\precision\deepseek41.md`; the
 STQ figures are its author's). Their KLD figures use different references and do not compare.
-Neither pack's quality was measured here.
+STQ's quality was not measured here.
 
 The Basalt rows ran on driver 621.40, the Strata row on 597.30. The Flash-Next Basalt row is the
 official UD-IQ4_XS pack; the Strata row reads Unsloth's August GGUF, which the pack converted here
@@ -182,6 +226,26 @@ and 65536, the latter without any expert in RAM, read 16K prompts at 4814 and 48
 `51fc0c1b` reads 7265 at the full context (an RTX 5090 reads 12,310). `spec 4` and
 `vram-reserve-mib`, which Inkling does not read, changed nothing. On `a388da24` Inkling re-read
 325 tokens per agent session; on `51fc0c1b` it re-reads 5, as Qwen does.
+
+## Intelligence
+
+[Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) Intelligence Index v5.1,
+read on 2026-12-23, higher is better. The scores are for the original models at the
+thinking level in the table, not from the packs here. A compressed pack may score lower, most of
+all DeepSeek's UD-IQ1_M.
+
+| Model                    | Thinking level | Intelligence Index |
+| ------------------------ | -------------- | ------------------ |
+| DeepSeek-V4.1-Flash 1214 | max            | 38                 |
+| Mistral 5 Nano           | max            | 33                 |
+| Muse Glimmer 1.5         | xhigh          | 31                 |
+| Qwen4-35B-A3B            | xhigh          | 24                 |
+| Inkling 2 Mini           | not stated     | 19                 |
+| Qwen3.8-Flash-Next       | -              | none in v5.1       |
+
+Qwen3.8-Flash-Next has only a score from the older v5.0.2, 28.2
+([source](https://www.mykolaaleksandrov.dev/posts/2026/12/glimmer-nano-vs-qwen4-flash-next)), which
+does not compare with v5.1: that version reads about 3 points lower on average.
 
 ## Try other engine settings
 
