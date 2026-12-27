@@ -3,6 +3,17 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.0] - 2026-12-27
+
+_After pulling: stop the server and run `.\update_basalt.ps1 -commit 8f80927691eb` in PowerShell 7. It builds the engine of that Basalt commit._
+
+### Changed
+- Move Basalt to `8f80927691eb`: Mistral 5 Nano reads 16K prompts 14 % faster (7059 tok/s) and starts replies in agent turns sooner (0.63 instead of 1.09 s), and upstream fixed several tool call errors. Muse Glimmer 1.5 decodes chat 12 to 16 % slower (110.3 tok/s) and Flash-Next 4 to 9 % slower (68.5 tok/s), while Qwen4-35B-A3B and DeepSeek-V4.1-Flash hold ([`2ee6982`](https://github.com/countzero/ai_basalt/commit/2ee6982))
+- Choose the tier from a menu when `start.ps1` runs without `-tier` ([`a17bd57`](https://github.com/countzero/ai_basalt/commit/a17bd57))
+
+### Added
+- Add `docs/deepseek-tuning.md` with the settings tried on the DeepSeek-V4.1-Flash tier: `route-prior 0.1` decodes chat about 21 % faster at a small quality cost and stays off ([`a17bd57`](https://github.com/countzero/ai_basalt/commit/a17bd57))
+
 ## [2.9.0] - 2026-12-23
 
 _After pulling: stop the server and run `.\update_basalt.ps1 -commit b9aacfdb5876` in PowerShell 7. It builds the engine of that Basalt commit. A machine on the DeepSeek-V4.1-Flash UD-IQ1_M tier moves to the STQ-2.250bpw tier, one on the Inkling 2 Mini tier to the Mistral 5 Nano tier; download their packs as README.md -> *Model pack* says._
@@ -139,6 +150,7 @@ _Initial release._
 - Add `start.ps1`, and `benchmark.ps1`, which runs Strata's benchmark suite against the running server ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 - Add the agent rules and the plan-review and release skills ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 
+[2.10.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.10.0
 [2.9.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.9.0
 [2.8.1]: https://github.com/countzero/ai_basalt/releases/tag/v2.8.1
 [2.8.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.8.0
