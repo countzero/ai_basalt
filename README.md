@@ -15,8 +15,8 @@ Start the server:
 pwsh -NoExit -File <repo>\start.ps1
 ```
 
-`<repo>` is where you cloned this repository. With several tier files, name one with
-`-tier <tier>`. `start.ps1` checks that the engine is built, that the tier file's model exists and
+`<repo>` is where you cloned this repository. With several tier files, `start.ps1` lists them:
+choose one with the arrow keys and Enter, or name it with `-tier <tier>`. It checks that the engine is built, that the tier file's model exists and
 that port 8084 is free; it never stops another server on it. ai_strata keeps port 8083, and each
 tier file reports the model name of the matching ai_strata tier (`alias`), so a client switches
 servers by its port alone. A tier without one reports `<model>-<quant>` from its file name, such as
@@ -119,11 +119,13 @@ The UD-IQ1_M tier was dropped on 2026-12-23: Mistral 5 Nano decodes more than fo
 STQ-2.250bpw is the more accurate DeepSeek. On `b9aacfdb` it read 39.9 tok/s chat decode, 1909 tok/s
 16K prompt and 53.6 tok/s agent decode. On wikitext it scored PPL 3.382 and 3.390 here (100 chunks,
 `kv fp8`), where upstream reads 2.973 for STQ-2.250bpw (its author's figure, `kv fp16`) and 2.800 for
-the unquantized model (`vendor\basalt\docs\precision\deepseek41.md`). STQ's quality was not measured
-here.
+the unquantized model (`vendor\basalt\docs\precision\deepseek41.md`). STQ read PPL
+2.984 and 2.982 here (100 chunks, `kv fp8`).
 
-`route-prior 0.1`, which prefers experts already on the card, stays off. It was tried on UD-IQ1_M
-only: chat decoded at 43.3 and 43.9 tok/s against 34.5, 37.8 and 40.1, but on wikitext (100 chunks,
+`route-prior 0.1`, which prefers experts already on the card, stays off because it changes the
+output. On this tier it is an available gain: 29.1 against 24.0 tok/s chat decode and 28.2 against
+24.6 agent decode, for 0.0040 more KLD (`b9aacfdb`, one speed run). `docs\deepseek-tuning.md` says
+how to turn it on and holds the other settings tried. On UD-IQ1_M chat decoded at 43.3 and 43.9 tok/s against 34.5, 37.8 and 40.1, but on wikitext (100 chunks,
 `dsv41-bf16-base.kld` of `jesdga/basalt-kld-bases`) KLD rose from 0.4007 and 0.4020 to 0.4099 and same
 top-1 fell from 80.25 to 79.75 %, about twice upstream's cost on a 32 GB card. That reference is the
 older 1017 checkpoint, so only the differences count. `pool-workers` 15 and 19 and `spec` 3 and 4 gave

@@ -20,7 +20,8 @@ change it in the web console.
 
 .PARAMETER tier
 The tier file: its name in presets\ (with or without .json) or a path.
-Defaults to the only tier file in presets\.
+Defaults to the only tier file in presets\; with several, choose one with the
+arrow keys and Enter.
 
 .PARAMETER port
 The port to listen on.
@@ -53,6 +54,36 @@ if ($help) {
 
 $ErrorActionPreference = "Stop"
 
+function Select-Tier {
+    Param ([Array] $tiers)
+
+    if ([Console]::IsInputRedirected) {
+        throw "Name the tier file with -tier."
+    }
+
+    Write-Host ""
+    Write-Host "Choose a tier file (arrow keys and Enter, Esc cancels):" -ForegroundColor "Yellow"
+    $tiers | ForEach-Object { Write-Host "  $($_.BaseName)" }
+    $top = [Console]::CursorTop - $tiers.Count
+    $pick = 0
+
+    while ($true) {
+        [Console]::SetCursorPosition(0, $top)
+
+        for ($i = 0; $i -lt $tiers.Count; $i++) {
+            $mark, $color = if ($i -eq $pick) { ">", "Cyan" } else { " ", "Gray" }
+            Write-Host "$mark $($tiers[$i].BaseName)" -ForegroundColor $color
+        }
+
+        switch ([Console]::ReadKey($true).Key) {
+            "UpArrow" { $pick = [Math]::Max($pick - 1, 0) }
+            "DownArrow" { $pick = [Math]::Min($pick + 1, $tiers.Count - 1) }
+            "Enter" { return $tiers[$pick] }
+            "Escape" { exit 1 }
+        }
+    }
+}
+
 $presetsPath = Join-Path $PSScriptRoot "presets"
 $basalt = Join-Path $PSScriptRoot "vendor\basalt\bin\basalt.exe"
 
@@ -69,16 +100,7 @@ if (-not (Test-Path -Path $basalt)) {
 if (!$tier) {
     $tiers = @(Get-ChildItem -Path $presetsPath -Filter "*.json" -File | Where-Object { $_.Name -notmatch '\.(totals(\..+)?|prev)\.json$' })
 
-    if ($tiers.Count -ne 1) {
-        Write-Host ""
-        Write-Host "Tier files in presets\:"
-        Write-Host ""
-        $tiers | ForEach-Object { Write-Host "  $($_.BaseName)" -ForegroundColor "Cyan" }
-        Write-Host ""
-        throw "Name the tier file with -tier."
-    }
-
-    $configPath = $tiers[0].FullName
+    $configPath = if ($tiers.Count -eq 1) { $tiers[0].FullName } else { (Select-Tier $tiers).FullName }
 } elseif (Test-Path -Path $tier -PathType "Leaf") {
     $configPath = (Resolve-Path -Path $tier).Path
 } else {
