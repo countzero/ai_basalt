@@ -38,17 +38,22 @@ server at a time.
 
 | Tier file                                                   | Hardware                                                  | Server            | Chat decode | 16K prompt  | Agent decode | Agent cache hit |
 | ----------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ----------- | ----------- | ------------ | --------------- |
-| `mistral-5-nano.mxfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8f809276` | 176.0 tok/s | 7059 tok/s  | 192.5 tok/s  | 69.2 %          |
-| `muse-glimmer-1.5.nvfp4.24GB_VRAM_192GB_RAM`                | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8f809276` | 110.3 tok/s | 5236 tok/s  | 116.3 tok/s  | 72.0 %          |
-| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM`  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8f809276` | 68.5 tok/s  | 3589 tok/s  | 105.9 tok/s  | 71.2 %          |
+| `mistral-5-nano.mxfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `38abae3a` | 174.5 tok/s | 7064 tok/s  | 187.1 tok/s  | 69.2 %          |
+| `muse-glimmer-1.5.nvfp4.24GB_VRAM_192GB_RAM`                | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `38abae3a` | 115.2 tok/s | 5240 tok/s  | 105.2 tok/s  | 72.0 %          |
+| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM`  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `38abae3a` | 71.3 tok/s  | 3538 tok/s  | 105.1 tok/s  | 71.2 %          |
 | `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM`  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Strata v0.2.9     | 74.7 tok/s  | 2780 tok/s  | 84.4 tok/s   | 69.1 %          |
-| `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                   | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8f809276` | 265.7 tok/s | 12244 tok/s | 631.8 tok/s  | 70.7 %          |
-| `deepseek-v4.1-flash-1214.stq-2.250bpw.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `8f809276` | 26.0 tok/s  | 2206 tok/s  | 24.6 tok/s   | 71.2 %          |
+| `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                   | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `38abae3a` | 273.9 tok/s | 12525 tok/s | 648.4 tok/s  | 70.7 %          |
+| `deepseek-v4.1-flash-1214.stq-2.250bpw.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `38abae3a` | 25.8 tok/s  | 2184 tok/s  | 23.4 tok/s   | 71.2 %          |
 
-The Basalt rows ran on 2026-12-27, one fresh start per tier, on mains with Windows' Balanced plan.
-Each tier also read an image and found a code in 108,000 to 119,000 tokens of source code and docs.
-Most tiers decoded slower than on 2026-12-23, so four ran again on the old commit `b9aacfdb` that day,
-and twice on `aa1869e2`, 18 commits before `8f809276` (one start each, tok/s):
+The Basalt rows ran on 2026-12-28, one fresh start per tier, on mains with Windows' Balanced plan.
+Each tier also read an image and found a code in 107,000 to 121,000 tokens of source code and docs.
+No tier moved clearly against `8f809276` the day before; a second start of Glimmer read 111.3 chat,
+5067 16K prompt and 113.7 agent decode.
+
+On 2026-12-27 `8f809276` read 176.0, 7059, 192.5 and 69.2 % (Nano), 110.3, 5236, 116.3 and 72.0 %
+(Glimmer), 68.5, 3589, 105.9 and 71.2 % (Flash-Next), 265.7, 12244, 631.8 and 70.7 % (Qwen4 NVFP4) and
+26.0, 2206, 24.6 and 71.2 % (DeepSeek). Most tiers decoded slower than on 2026-12-23, so four ran again
+on the old commit `b9aacfdb` that day, and twice on `aa1869e2`, 18 commits before `8f809276` (one start each, tok/s):
 
 | Tier             | Commit                | Chat decode   | 16K prompt    | Agent decode  |
 | ---------------- | --------------------- | ------------- | ------------- | ------------- |
@@ -130,7 +135,7 @@ first and last, the last row is two fresh starts:
 | 1048576       | 1024 (the tier)     | 22.9 / 22.8 | 2167 / 2158 | 22.8 / 26.5  |
 
 The tier runs the model's full context of 1,048,576 tokens. It found a code hidden in a prompt of
-971,063 tokens in 10.9 minutes (11.4 on `8f809276`) and read an image, with at least 1.9 GiB of VRAM
+971,063 tokens in 10.9 minutes (11.4 on `8f809276`, not repeated since) and read an image, with at least 1.9 GiB of VRAM
 free. That prompt repeats 20 words, and the suite's 16K prompts repeat text too, so the n-gram
 table's rows are in memory after the first one. New text reads slower: source code and docs of
 128,000 to 222,000 tokens read at 446-826 tok/s, and the first 16K prompt after start at about 670.
