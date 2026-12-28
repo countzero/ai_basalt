@@ -3,6 +3,13 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.11.0] - 2026-12-28
+
+_After pulling: stop the server and run `.\update_basalt.ps1 -commit 38abae3a1297` in PowerShell 7. It builds the engine of that Basalt commit._
+
+### Changed
+- Move Basalt to `38abae3a1297` for upstream's fixes, among them Mistral 5 Nano's forced tool names and memory errors on the Qwen models: all five tiers hold their speed ([`52870db`](https://github.com/countzero/ai_basalt/commit/52870db))
+
 ## [2.10.0] - 2026-12-27
 
 _After pulling: stop the server and run `.\update_basalt.ps1 -commit 8f80927691eb` in PowerShell 7. It builds the engine of that Basalt commit._
@@ -150,6 +157,7 @@ _Initial release._
 - Add `start.ps1`, and `benchmark.ps1`, which runs Strata's benchmark suite against the running server ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 - Add the agent rules and the plan-review and release skills ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 
+[2.11.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.11.0
 [2.10.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.10.0
 [2.9.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.9.0
 [2.8.1]: https://github.com/countzero/ai_basalt/releases/tag/v2.8.1
