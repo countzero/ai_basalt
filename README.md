@@ -38,17 +38,24 @@ server at a time.
 
 | Tier file                                                   | Hardware                                                  | Server            | Chat decode | 16K prompt  | Agent decode | Agent cache hit |
 | ----------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ----------- | ----------- | ------------ | --------------- |
-| `mistral-5-nano.mxfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `38abae3a` | 174.5 tok/s | 7064 tok/s  | 187.1 tok/s  | 69.2 %          |
-| `muse-glimmer-1.5.nvfp4.24GB_VRAM_192GB_RAM`                | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `38abae3a` | 115.2 tok/s | 5240 tok/s  | 105.2 tok/s  | 72.0 %          |
-| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM`  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `38abae3a` | 71.3 tok/s  | 3538 tok/s  | 105.1 tok/s  | 71.2 %          |
+| `mistral-5-nano.mxfp4.24GB_VRAM_192GB_RAM`                  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `c3500f69` | 176.6 tok/s | 7061 tok/s  | 193.6 tok/s  | 69.2 %          |
+| `muse-glimmer-1.5.nvfp4.24GB_VRAM_192GB_RAM`                | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `c3500f69` | 100.7 tok/s | 5231 tok/s  | 90.8 tok/s   | 72.0 %          |
+| `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM`  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `c3500f69` | 69.9 tok/s  | 3576 tok/s  | 93.6 tok/s   | 71.2 %          |
 | `qwen3.8-flash-next.unsloth-ud-iq4_xs.24GB_VRAM_192GB_RAM`  | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Strata v0.2.9     | 74.7 tok/s  | 2780 tok/s  | 84.4 tok/s   | 69.1 %          |
-| `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                   | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `38abae3a` | 273.9 tok/s | 12525 tok/s | 648.4 tok/s  | 70.7 %          |
-| `deepseek-v4.1-flash-1214.stq-2.250bpw.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `38abae3a` | 25.8 tok/s  | 2184 tok/s  | 23.4 tok/s   | 71.2 %          |
+| `qwen4-35b-a3b.nvfp4.24GB_VRAM_192GB_RAM`                   | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `c3500f69` | 303.8 tok/s | 13001 tok/s | 604.9 tok/s  | 70.7 %          |
+| `deepseek-v4.1-flash-1214.stq-2.250bpw.24GB_VRAM_192GB_RAM` | RTX PRO 5000 Blackwell Laptop 24 GB, 192 GB RAM, 24 cores | Basalt `c3500f69` | 25.3 tok/s  | 2178 tok/s  | 24.9 tok/s   | 71.2 %          |
 
-The Basalt rows ran on 2026-12-28, one fresh start per tier, on mains with Windows' Balanced plan.
-Each tier also read an image and found a code in 107,000 to 121,000 tokens of source code and docs.
-No tier moved clearly against `8f809276` the day before; a second start of Glimmer read 111.3 chat,
-5067 16K prompt and 113.7 agent decode.
+The Basalt rows ran on 2026-12-31, one fresh start per tier, on mains with Windows' Balanced plan.
+Each tier also read an image and found a code in 107,000 to 124,000 tokens of source code and docs.
+Glimmer's first start was slow: two more read 109.2 and 108.8 chat, 5155 and 5150 16K prompt and 112.5
+and 105.8 agent decode. A second start of Flash-Next read 73.6, 3565 and 103.7. No tier moved clearly
+against `38abae3a`, though Glimmer may decode chat a few percent slower; the old commit did not run
+again that day.
+
+On 2026-12-28 `38abae3a` read 174.5, 7064, 187.1 and 69.2 % (Nano), 115.2, 5240, 105.2 and 72.0 %
+(Glimmer), 71.3, 3538, 105.1 and 71.2 % (Flash-Next), 273.9, 12525, 648.4 and 70.7 % (Qwen4 NVFP4) and
+25.8, 2184, 23.4 and 71.2 % (DeepSeek). A second start of Glimmer read 111.3 chat, 5067 16K prompt and
+113.7 agent decode.
 
 On 2026-12-27 `8f809276` read 176.0, 7059, 192.5 and 69.2 % (Nano), 110.3, 5236, 116.3 and 72.0 %
 (Glimmer), 68.5, 3589, 105.9 and 71.2 % (Flash-Next), 265.7, 12244, 631.8 and 70.7 % (Qwen4 NVFP4) and
