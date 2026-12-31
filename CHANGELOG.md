@@ -3,6 +3,13 @@
 This changelog follows [Common Changelog](https://common-changelog.org) and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.12.0] - 2026-12-31
+
+_After pulling: stop the server and run `.\update_basalt.ps1 -commit c3500f696084` in PowerShell 7. It builds the engine of that Basalt commit._
+
+### Changed
+- Move Basalt to `c3500f696084` (0.12.0 and later fixes): no tier slows down clearly, though Muse Glimmer 1.5 may decode chat a few percent slower ([`b792f7e`](https://github.com/countzero/ai_basalt/commit/b792f7e))
+
 ## [2.11.0] - 2026-12-28
 
 _After pulling: stop the server and run `.\update_basalt.ps1 -commit 38abae3a1297` in PowerShell 7. It builds the engine of that Basalt commit._
@@ -157,6 +164,7 @@ _Initial release._
 - Add `start.ps1`, and `benchmark.ps1`, which runs Strata's benchmark suite against the running server ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 - Add the agent rules and the plan-review and release skills ([`0947666`](https://github.com/countzero/ai_basalt/commit/0947666))
 
+[2.12.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.12.0
 [2.11.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.11.0
 [2.10.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.10.0
 [2.9.0]: https://github.com/countzero/ai_basalt/releases/tag/v2.9.0
